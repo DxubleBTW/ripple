@@ -4,6 +4,7 @@ import { ZodError } from "zod";
 
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { clientKey, enforce, LIMITS, type Limit } from "~/server/rate-limit";
 
 export const createTRPCContext = async (opts: { headers: Headers }) => {
   const session = await auth();
@@ -18,10 +19,13 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error }) {
+    const internal = shape.data.code === "INTERNAL_SERVER_ERROR";
     return {
       ...shape,
+      message: internal ? "Something went wrong on our side." : shape.message,
       data: {
         ...shape.data,
+        stack: undefined,
         zodError:
           error.cause instanceof ZodError ? error.cause.flatten() : null,
       },
@@ -33,28 +37,36 @@ export const createCallerFactory = t.createCallerFactory;
 
 export const createTRPCRouter = t.router;
 
-const timingMiddleware = t.middleware(async ({ next, path }) => {
-  const start = Date.now();
+const limited = (limit: Limit) =>
+  t.middleware(({ ctx, next }) => {
+    enforce(clientKey(ctx.headers, ctx.session?.user?.id), limit);
+    return next();
+  });
 
-  const result = await next();
+export const publicProcedure = t.procedure.use(limited(LIMITS.read));
 
-  const end = Date.now();
-  console.log(`[TRPC] ${path} took ${end - start}ms to execute`);
+export const lookupProcedure = t.procedure.use(limited(LIMITS.lookup));
 
-  return result;
+const authed = t.middleware(({ ctx, next }) => {
+  if (!ctx.session?.user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "Sign in to do that.",
+    });
+  }
+  return next({
+    ctx: {
+      session: { ...ctx.session, user: ctx.session.user },
+    },
+  });
 });
 
-export const publicProcedure = t.procedure.use(timingMiddleware);
-
 export const protectedProcedure = t.procedure
-  .use(timingMiddleware)
-  .use(({ ctx, next }) => {
-    if (!ctx.session?.user) {
-      throw new TRPCError({ code: "UNAUTHORIZED" });
-    }
-    return next({
-      ctx: {
-        session: { ...ctx.session, user: ctx.session.user },
-      },
-    });
-  });
+  .use(limited(LIMITS.read))
+  .use(authed);
+
+export const writeProcedure = t.procedure
+  .use(limited(LIMITS.write))
+  .use(authed);
+
+export const planProcedure = t.procedure.use(limited(LIMITS.plan)).use(authed);

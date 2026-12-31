@@ -29,9 +29,19 @@ model Need {
     createdById String
     fulfilledBy   User?   @relation("NeedsFulfilled", fields: [fulfilledById], references: [id])
     fulfilledById String?
+    claimedBy     User?   @relation("NeedsClaimed", fields: [claimedById], references: [id])
+    claimedById   String?
+    claimedAt     DateTime?
+    escrowed      Boolean   @default(false)
+    cancelled     Boolean   @default(false)
+    neededBy      DateTime?
+    contact       String?
 
     @@index([category])
-    @@index([fulfilled])
+    @@index([fulfilled, cancelled, createdAt])
+    @@index([createdById])
+    @@index([claimedById])
+    @@index([fulfilledById])
 }
 
 model Offer {
@@ -41,6 +51,7 @@ model Offer {
     category    String
     credits     Int      @default(1)
     claimed     Boolean  @default(false)
+    cancelled   Boolean  @default(false)
     createdAt   DateTime @default(now())
     updatedAt   DateTime @updatedAt
 
@@ -50,16 +61,22 @@ model Offer {
     claimedById String?
 
     @@index([category])
+    @@index([claimed, cancelled, createdAt])
+    @@index([createdById])
+    @@index([claimedById])
 }
 
 model CreditTransaction {
     id        String   @id @default(cuid())
     amount    Int
     reason    String
+    refId     String?
     createdAt DateTime @default(now())
 
     user   User   @relation(fields: [userId], references: [id])
     userId String
+
+    @@index([userId, createdAt])
 }
 
 // Necessary for Next auth
@@ -97,10 +114,12 @@ model User {
     emailVerified DateTime?
     image         String?
     credits       Int       @default(5)
+    isDemo        Boolean   @default(false)
     accounts      Account[]
     sessions      Session[]
     needsCreated    Need[]              @relation("NeedsCreated")
     needsFulfilled  Need[]              @relation("NeedsFulfilled")
+    needsClaimed    Need[]              @relation("NeedsClaimed")
     offersCreated   Offer[]             @relation("OffersCreated")
     offersClaimed   Offer[]             @relation("OffersClaimed")
     transactions    CreditTransaction[]
@@ -134,6 +153,12 @@ model AidPlan {
     planTitle        String?
     planLead         String?
     planUrl          String?
+    planKind         String?
+    incomeSharePct   Float?
+    firstYearLoans   Float?
+    startingSalary   Int?
+    planDetails      String?
     createdAt        DateTime @default(now())
     updatedAt        DateTime @updatedAt
 }
+
