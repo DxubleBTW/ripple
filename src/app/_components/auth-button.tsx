@@ -1,7 +1,5 @@
+import { Button } from "~/app/_components/ui/button";
 import { signIn, signOut } from "~/server/auth";
-
-const buttonClass =
-  "rounded-full px-4 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400";
 
 export function AuthButton({ signedIn }: { signedIn: boolean }) {
   if (signedIn) {
@@ -12,9 +10,9 @@ export function AuthButton({ signedIn }: { signedIn: boolean }) {
           await signOut({ redirectTo: "/" });
         }}
       >
-        <button className={`${buttonClass} text-purple-700 hover:bg-purple-50`}>
+        <Button variant="outline" className="px-4 py-2">
           Sign out
-        </button>
+        </Button>
       </form>
     );
   }
@@ -26,11 +24,7 @@ export function AuthButton({ signedIn }: { signedIn: boolean }) {
         await signIn("google", { redirectTo: "/" });
       }}
     >
-      <button
-        className={`${buttonClass} bg-purple-600 text-white hover:bg-purple-700`}
-      >
-        Sign in with Google
-      </button>
+      <Button className="px-4 py-2">Sign in</Button>
     </form>
   );
 }

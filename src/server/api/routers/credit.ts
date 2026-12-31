@@ -8,4 +8,12 @@ export const creditRouter = createTRPCRouter({
     });
     return user.credits;
   }),
+
+  getTransactions: protectedProcedure.query(({ ctx }) =>
+    ctx.db.creditTransaction.findMany({
+      where: { userId: ctx.session.user.id },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    }),
+  ),
 });

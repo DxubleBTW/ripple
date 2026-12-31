@@ -1,40 +1,47 @@
 import "~/styles/globals.css";
 
 import { type Metadata, type Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
 
+import { Footer } from "~/app/_components/footer";
 import { Navbar } from "~/app/_components/navbar";
+import { ClickRipple } from "~/app/_components/ui/click-ripple";
+import { MotionProvider } from "~/app/_components/ui/motion-provider";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
-  title: "Ripple",
+  title: "Ripple. Campus peer-help",
   description:
-    "Campus peer-help. Earn credits by helping, spend them to get help.",
+    "Ask for help. Be the help. Earn credits by helping classmates and spend them when you need a hand.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#7c3aed",
+  themeColor: "#12061f",
 };
 
-const geist = Geist({
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
+
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  variable: "--font-display",
 });
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={geist.variable}>
-      <body className="min-h-screen bg-purple-50/40 font-sans text-gray-900 antialiased">
+    <html lang="en" className={`${geist.variable} ${display.variable}`}>
+      <body className="text-ink min-h-screen bg-[#faf7ff] font-sans antialiased">
         <TRPCReactProvider>
-          <Navbar />
-          <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10">
+          <MotionProvider>
+            <Navbar />
             {children}
-          </main>
+            <Footer />
+            <ClickRipple />
+          </MotionProvider>
         </TRPCReactProvider>
       </body>
     </html>

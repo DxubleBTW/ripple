@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { PostForm } from "~/app/_components/post-form";
+import { PostForm } from "~/app/_components/post/post-form";
 import { api } from "~/trpc/react";
 
 export function NeedForm() {
@@ -12,15 +12,15 @@ export function NeedForm() {
   const create = api.need.create.useMutation({
     onSuccess: async () => {
       await utils.need.getAll.invalidate();
-      router.push("/");
+      void utils.need.getMine.invalidate();
+      router.push("/#board");
     },
   });
 
   return (
     <PostForm
-      heading="Post a need"
       submitLabel="Post need"
-      isPending={create.isPending}
+      isPending={create.isPending || create.isSuccess}
       serverError={create.error?.message}
       onSubmit={(input) => create.mutate(input)}
     />

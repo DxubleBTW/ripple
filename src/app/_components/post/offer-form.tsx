@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { PostForm } from "~/app/_components/post-form";
+import { PostForm } from "~/app/_components/post/post-form";
 import { api } from "~/trpc/react";
 
 export function OfferForm() {
@@ -12,15 +12,15 @@ export function OfferForm() {
   const create = api.offer.create.useMutation({
     onSuccess: async () => {
       await utils.offer.getAll.invalidate();
-      router.push("/");
+      void utils.offer.getMine.invalidate();
+      router.push("/#board");
     },
   });
 
   return (
     <PostForm
-      heading="Post an offer"
       submitLabel="Post offer"
-      isPending={create.isPending}
+      isPending={create.isPending || create.isSuccess}
       serverError={create.error?.message}
       onSubmit={(input) => create.mutate(input)}
     />
