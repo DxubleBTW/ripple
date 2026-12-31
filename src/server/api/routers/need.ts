@@ -1,115 +1,274 @@
 import { TRPCError } from "@trpc/server";
-import { z } from "zod";
+import { type Prisma } from "../../../../generated/prisma";
 
-import { postSchema } from "~/lib/schemas";
+import { idSchema, needSchema } from "~/lib/schemas";
 import {
   createTRPCRouter,
   protectedProcedure,
   publicProcedure,
+  writeProcedure,
 } from "~/server/api/trpc";
+import {
+  assertUnderEarnCap,
+  holdCredits,
+  prismaStore,
+  refundCredits,
+  releaseEscrow,
+  transferCredits,
+} from "~/server/credits";
 
 const authorSelect = { select: { id: true, name: true } } as const;
 
-export const needRouter = createTRPCRouter({
-  create: protectedProcedure
-    .input(postSchema)
-    .mutation(async ({ ctx, input }) => {
-      const user = await ctx.db.user.findUniqueOrThrow({
-        where: { id: ctx.session.user.id },
-        select: { credits: true },
-      });
+const publicFields = {
+  id: true,
+  title: true,
+  description: true,
+  category: true,
+  credits: true,
+  createdAt: true,
+  neededBy: true,
+  claimedById: true,
+  claimedBy: authorSelect,
+  createdBy: authorSelect,
+} as const;
 
-      if (user.credits < input.credits) {
+const MAX_OPEN_NEEDS = 10;
+const MAX_ACTIVE_CLAIMS = 3;
+const MAX_LEAD_DAYS = 365;
+
+const conflict = (message: string) =>
+  new TRPCError({ code: "CONFLICT", message });
+
+type SettleTarget = {
+  id: string;
+  title: string;
+  credits: number;
+  escrowed: boolean;
+  createdById: string;
+};
+
+async function settleNeed(
+  tx: Prisma.TransactionClient,
+  need: SettleTarget,
+  helperId: string,
+) {
+  const marked = await tx.need.updateMany({
+    where: { id: need.id, fulfilled: false, cancelled: false },
+    data: { fulfilled: true, fulfilledById: helperId },
+  });
+  if (marked.count === 0) throw conflict("This need was already closed.");
+
+  const store = prismaStore(tx);
+  const helper = await tx.user.findUniqueOrThrow({
+    where: { id: helperId },
+    select: { isDemo: true },
+  });
+  if (!helper.isDemo) await assertUnderEarnCap(store, helperId, need.credits);
+
+  if (need.escrowed) {
+    await releaseEscrow(
+      store,
+      helperId,
+      need.credits,
+      `Earned: helped with ${need.title}`,
+      need.id,
+    );
+    return;
+  }
+
+  await transferCredits(store, {
+    from: need.createdById,
+    to: helperId,
+    amount: need.credits,
+    fromReason: `Spent: ${need.title}`,
+    toReason: `Earned: helped with ${need.title}`,
+    refId: need.id,
+    insufficientMessage: "You no longer have enough credits to confirm.",
+  });
+}
+export const needRouter = createTRPCRouter({
+  create: writeProcedure.input(needSchema).mutation(async ({ ctx, input }) => {
+    const userId = ctx.session.user.id;
+
+    if (input.neededBy) {
+      const days = (input.neededBy.getTime() - Date.now()) / 86_400_000;
+      if (days < -1 || days > MAX_LEAD_DAYS) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: `You have ${user.credits} credits but this need costs ${input.credits}.`,
+          message: "Pick a needed-by date within the next year.",
+        });
+      }
+    }
+
+    return ctx.db.$transaction(async (tx) => {
+      const open = await tx.need.count({
+        where: { createdById: userId, fulfilled: false, cancelled: false },
+      });
+      if (open >= MAX_OPEN_NEEDS) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `You can have ${MAX_OPEN_NEEDS} open needs at a time.`,
         });
       }
 
-      return ctx.db.need.create({
-        data: { ...input, createdById: ctx.session.user.id },
+      const need = await tx.need.create({
+        data: { ...input, createdById: userId, escrowed: true },
+        select: { id: true },
       });
-    }),
+
+      await holdCredits(
+        prismaStore(tx),
+        userId,
+        input.credits,
+        `Held for: ${input.title}`,
+        need.id,
+      );
+
+      return need;
+    });
+  }),
 
   getAll: publicProcedure.query(({ ctx }) =>
     ctx.db.need.findMany({
-      where: { fulfilled: false },
+      where: { fulfilled: false, cancelled: false },
       orderBy: { createdAt: "desc" },
-      include: { createdBy: authorSelect },
+      take: 100,
+      select: publicFields,
     }),
   ),
 
-  getMine: protectedProcedure.query(({ ctx }) =>
-    ctx.db.need.findMany({
+  getMine: protectedProcedure.query(async ({ ctx }) => {
+    const me = ctx.session.user.id;
+    const rows = await ctx.db.need.findMany({
       where: {
-        OR: [
-          { createdById: ctx.session.user.id },
-          { fulfilledById: ctx.session.user.id },
-        ],
+        OR: [{ createdById: me }, { fulfilledById: me }, { claimedById: me }],
       },
       orderBy: { createdAt: "desc" },
-      include: { createdBy: authorSelect, fulfilledBy: authorSelect },
-    }),
-  ),
+      take: 100,
+      include: {
+        createdBy: authorSelect,
+        fulfilledBy: authorSelect,
+        claimedBy: authorSelect,
+      },
+    });
 
-  fulfill: protectedProcedure
-    .input(z.object({ id: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const helperId = ctx.session.user.id;
+    return rows.map((row) => ({
+      ...row,
+      contact:
+        row.createdById === me || row.claimedById === me ? row.contact : null,
+    }));
+  }),
 
-      const need = await ctx.db.need.findUnique({ where: { id: input.id } });
-      if (!need) throw new TRPCError({ code: "NOT_FOUND" });
-      if (need.createdById === helperId) {
+  claim: writeProcedure.input(idSchema).mutation(async ({ ctx, input }) => {
+    const helperId = ctx.session.user.id;
+
+    return ctx.db.$transaction(async (tx) => {
+      const active = await tx.need.count({
+        where: { claimedById: helperId, fulfilled: false, cancelled: false },
+      });
+      if (active >= MAX_ACTIVE_CLAIMS) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "You cannot fulfill your own need.",
+          message: `Finish one of your ${MAX_ACTIVE_CLAIMS} active claims first.`,
         });
       }
 
-      return ctx.db.$transaction(async (tx) => {
-        const marked = await tx.need.updateMany({
-          where: { id: need.id, fulfilled: false },
-          data: { fulfilled: true, fulfilledById: helperId },
-        });
-        if (marked.count === 0) {
-          throw new TRPCError({
-            code: "CONFLICT",
-            message: "Someone already got this one.",
-          });
-        }
-
-        const debited = await tx.user.updateMany({
-          where: { id: need.createdById, credits: { gte: need.credits } },
-          data: { credits: { decrement: need.credits } },
-        });
-        if (debited.count === 0) {
-          throw new TRPCError({
-            code: "PRECONDITION_FAILED",
-            message: "The poster no longer has enough credits for this need.",
-          });
-        }
-
-        await tx.user.update({
-          where: { id: helperId },
-          data: { credits: { increment: need.credits } },
-        });
-
-        await tx.creditTransaction.createMany({
-          data: [
-            {
-              userId: need.createdById,
-              amount: -need.credits,
-              reason: `Spent: ${need.title}`,
-            },
-            {
-              userId: helperId,
-              amount: need.credits,
-              reason: `Earned: helped with ${need.title}`,
-            },
-          ],
-        });
-
-        return { earned: need.credits };
+      const claimed = await tx.need.updateMany({
+        where: {
+          id: input.id,
+          claimedById: null,
+          fulfilled: false,
+          cancelled: false,
+          NOT: { createdById: helperId },
+        },
+        data: { claimedById: helperId, claimedAt: new Date() },
       });
-    }),
+
+      if (claimed.count === 0) {
+        throw conflict("Someone already got this one, or it is your own post.");
+      }
+
+      const need = await tx.need.findUniqueOrThrow({
+        where: { id: input.id },
+        include: { createdBy: { select: { isDemo: true } } },
+      });
+
+      if (need.createdBy.isDemo) {
+        await settleNeed(tx, need, helperId);
+        return { credits: need.credits, contact: null, settled: true };
+      }
+
+      return { credits: need.credits, contact: need.contact, settled: false };
+    });
+  }),
+
+  release: writeProcedure.input(idSchema).mutation(async ({ ctx, input }) => {
+    const released = await ctx.db.need.updateMany({
+      where: {
+        id: input.id,
+        claimedById: ctx.session.user.id,
+        fulfilled: false,
+      },
+      data: { claimedById: null, claimedAt: null },
+    });
+    if (released.count === 0) throw conflict("That claim is no longer active.");
+    return { ok: true };
+  }),
+
+  confirm: writeProcedure.input(idSchema).mutation(async ({ ctx, input }) => {
+    const posterId = ctx.session.user.id;
+
+    return ctx.db.$transaction(async (tx) => {
+      const need = await tx.need.findFirst({
+        where: {
+          id: input.id,
+          createdById: posterId,
+          fulfilled: false,
+          cancelled: false,
+          claimedById: { not: null },
+        },
+      });
+      if (!need?.claimedById) {
+        throw conflict("There is no helper to confirm on this need.");
+      }
+
+      await settleNeed(tx, need, need.claimedById);
+
+      return { paid: need.credits };
+    });
+  }),
+
+  cancel: writeProcedure.input(idSchema).mutation(async ({ ctx, input }) => {
+    const posterId = ctx.session.user.id;
+
+    return ctx.db.$transaction(async (tx) => {
+      const need = await tx.need.findFirst({
+        where: {
+          id: input.id,
+          createdById: posterId,
+          fulfilled: false,
+          cancelled: false,
+        },
+      });
+      if (!need) throw conflict("That need is already closed.");
+
+      const closed = await tx.need.updateMany({
+        where: { id: need.id, fulfilled: false, cancelled: false },
+        data: { cancelled: true, claimedById: null, claimedAt: null },
+      });
+      if (closed.count === 0) throw conflict("That need is already closed.");
+
+      if (need.escrowed) {
+        await refundCredits(
+          prismaStore(tx),
+          posterId,
+          need.credits,
+          `Refunded: ${need.title}`,
+          need.id,
+        );
+      }
+
+      return { refunded: need.escrowed ? need.credits : 0 };
+    });
+  }),
 });
