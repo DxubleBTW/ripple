@@ -1,4 +1,3 @@
-/** @type {import('prettier').Config & import('prettier-plugin-tailwindcss').PluginOptions} */
-export default {
+﻿export default {
   plugins: ["prettier-plugin-tailwindcss"],
 };
