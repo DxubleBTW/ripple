@@ -1,7 +1,7 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
-const WEEK_MS = 7 * DAY_MS;
 
 export const GAP_WINDOW_DAYS = 30;
+export const CREDIT_VALUE_USD = 10;
 
 export type GapInput = {
   disbursementDate: Date;
@@ -13,6 +13,7 @@ export type GapInput = {
 export type GapWeek = {
   index: number;
   startsOn: Date;
+  endsOn: Date;
   balance: number;
   short: boolean;
 };
@@ -21,30 +22,32 @@ export type GapResult = {
   amount: number;
   gapWeeks: number;
   totalWeeks: number;
+  daysUntilAid: number;
   firstGapDate: Date | null;
   weeks: GapWeek[];
 };
 
-export const startOfDay = (date: Date) => {
-  const copy = new Date(date);
-  copy.setHours(0, 0, 0, 0);
-  return copy;
-};
+export const localCalendarDay = (date: Date) =>
+  Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+
+export const storedCalendarDay = (date: Date) =>
+  Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 
 export function computeGap(input: GapInput, today = new Date()): GapResult {
-  const start = startOfDay(today);
-  const end = startOfDay(input.disbursementDate);
-  const totalWeeks = Math.max(
-    0,
-    Math.ceil((end.getTime() - start.getTime()) / WEEK_MS),
-  );
+  const start = localCalendarDay(today);
+  const end = storedCalendarDay(input.disbursementDate);
+  const daysUntilAid = Math.max(0, Math.round((end - start) / DAY_MS));
+  const totalWeeks = Math.ceil(daysUntilAid / 7);
 
   const weeks: GapWeek[] = Array.from({ length: totalWeeks }, (_, index) => {
+    const startDay = start + index * 7 * DAY_MS;
+    const endDay = Math.min(startDay + 7 * DAY_MS, end);
     const balance =
       input.savings - input.billAmount - input.weeklyLiving * (index + 1);
     return {
       index,
-      startsOn: new Date(start.getTime() + index * WEEK_MS),
+      startsOn: new Date(startDay),
+      endsOn: new Date(endDay),
       balance,
       short: balance < 0,
     };
@@ -57,15 +60,25 @@ export function computeGap(input: GapInput, today = new Date()): GapResult {
     amount: Math.max(0, -lowest),
     gapWeeks: shortWeeks.length,
     totalWeeks,
-    firstGapDate: shortWeeks[0]?.startsOn ?? null,
+    daysUntilAid,
+    firstGapDate: shortWeeks[0]?.endsOn ?? null,
     weeks,
   };
 }
 
 export function isGapSoon(gap: GapResult, today = new Date()) {
   if (!gap.firstGapDate || gap.amount <= 0) return false;
-  const limit = startOfDay(today).getTime() + GAP_WINDOW_DAYS * DAY_MS;
+  const limit = localCalendarDay(today) + GAP_WINDOW_DAYS * DAY_MS;
   return gap.firstGapDate.getTime() <= limit;
+}
+
+export function projectGapAfterHelping(gap: GapResult, credits: number) {
+  const offset = credits * CREDIT_VALUE_USD;
+  return {
+    offset,
+    remaining: Math.max(0, gap.amount - offset),
+    closed: offset >= gap.amount,
+  };
 }
 
 export const formatMoney = (value: number) =>
@@ -76,4 +89,8 @@ export const formatMoney = (value: number) =>
   }).format(value);
 
 export const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });

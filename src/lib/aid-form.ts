@@ -1,4 +1,4 @@
-import { startOfDay } from "~/lib/gap";
+import { localCalendarDay } from "~/lib/gap";
 
 export type AidFormValues = {
   disbursementDate: string;
@@ -24,22 +24,34 @@ export type AidInput = {
   major: string;
 };
 
-export const toDateInput = (date: Date) => {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+export const toDateInput = (date: Date) => date.toISOString().slice(0, 10);
+
+export const todayInput = (now = new Date()) => {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 };
+
+export const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 const toAmount = (raw: string) => {
   if (raw.trim() === "") return NaN;
   return Math.round(Number(raw));
 };
 
-export function parseAidForm(values: AidFormValues): AidInput | string {
-  if (!values.disbursementDate) return "Pick the date your aid arrives.";
+export function parseAidForm(
+  values: AidFormValues,
+  today = new Date(),
+): AidInput | string {
+  if (!DATE_ONLY.test(values.disbursementDate)) {
+    return "Pick the date your aid arrives.";
+  }
 
-  const disbursementDate = new Date(`${values.disbursementDate}T00:00:00`);
-  if (disbursementDate < startOfDay(new Date())) {
+  const disbursementDate = new Date(`${values.disbursementDate}T00:00:00Z`);
+  if (Number.isNaN(disbursementDate.getTime())) {
+    return "Pick the date your aid arrives.";
+  }
+  if (disbursementDate.getTime() < localCalendarDay(today)) {
     return "Your disbursement date should be today or later.";
   }
 
@@ -49,7 +61,7 @@ export function parseAidForm(values: AidFormValues): AidInput | string {
   const familyIncome = toAmount(values.familyIncome);
 
   const amounts = [billAmount, weeklyLiving, savings, familyIncome];
-  if (amounts.some((n) => Number.isNaN(n) || n < 0)) {
+  if (amounts.some((n) => !Number.isFinite(n) || n < 0)) {
     return "Enter every amount as a number, zero or higher.";
   }
 
