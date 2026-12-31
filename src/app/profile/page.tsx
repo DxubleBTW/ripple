@@ -5,7 +5,7 @@ import { auth } from "~/server/auth";
 
 export default async function ProfilePage() {
   const session = await auth();
-  if (!session?.user) redirect("/api/auth/signin?callbackUrl=/profile");
+  if (!session?.user) redirect("/signin?callbackUrl=/profile");
 
   return (
     <main>

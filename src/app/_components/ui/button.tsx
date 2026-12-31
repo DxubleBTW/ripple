@@ -1,8 +1,10 @@
 import Link from "next/link";
 
+import { ArrowIcon } from "~/app/_components/ui/icons";
 import { cn } from "~/lib/cn";
 
-type Variant = "solid" | "light" | "outline" | "dark";
+export type ButtonVariant = "solid" | "light" | "outline" | "dark";
+type Variant = ButtonVariant;
 
 const variants: Record<Variant, string> = {
   solid:
@@ -73,7 +75,7 @@ export function Arrow() {
       aria-hidden
       className="inline-block transition-transform duration-300 group-hover:translate-x-1"
     >
-      →
+      <ArrowIcon />
     </span>
   );
 }

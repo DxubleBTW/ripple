@@ -4,9 +4,10 @@ import { motion } from "motion/react";
 import { useMemo } from "react";
 
 import { GapTimeline } from "~/app/_components/aid/gap-timeline";
+import { MajorCompare } from "~/app/_components/aid/major-compare";
 import { EarnCta, PlanCard } from "~/app/_components/aid/plan-card";
 import { CountUp } from "~/app/_components/ui/count-up";
-import { computeGap, formatDate } from "~/lib/gap";
+import { computeGap, formatDate, formatMoney } from "~/lib/gap";
 import { type RouterOutputs } from "~/trpc/react";
 
 type Plan = RouterOutputs["aid"]["get"];
@@ -20,7 +21,7 @@ function Placeholder() {
         <span className="absolute inset-6 rounded-full bg-purple-600" />
       </div>
       <p className="font-display text-2xl font-bold">Your gap shows up here</p>
-      <p className="mt-1 max-w-xs text-sm text-purple-950/60">
+      <p className="mt-1 max-w-xs text-sm text-purple-950/80">
         Fill in the form and GradBuddy will build your repayment plan while we
         map the weeks before your aid lands.
       </p>
@@ -47,7 +48,7 @@ export function GapResults({ plan }: { plan: Plan }) {
           aria-hidden
           className="animate-float absolute -top-16 -right-16 size-64 rounded-full bg-fuchsia-500/30 blur-[70px]"
         />
-        <p className="relative text-xs font-bold tracking-widest text-purple-300 uppercase">
+        <p className="relative text-sm font-bold text-purple-200">
           {hasGap ? "Your aid gap" : "Your outlook"}
         </p>
         {hasGap ? (
@@ -55,12 +56,19 @@ export function GapResults({ plan }: { plan: Plan }) {
             <p className="font-display relative mt-2 text-7xl leading-none font-extrabold tracking-tighter md:text-8xl">
               <CountUp value={gap.amount} prefix="$" />
             </p>
-            <p className="relative mt-4 text-lg text-white/80">
+            <p className="relative mt-4 text-lg text-white/90">
               Money runs short the week of{" "}
               <strong>{formatDate(gap.firstGapDate!)}</strong>. You are short
               for {gap.gapWeeks} of {gap.totalWeeks} weeks before aid lands on{" "}
               {formatDate(plan.disbursementDate)}.
             </p>
+            {plan.firstYearLoans ? (
+              <p className="relative mt-3 text-base text-white/85">
+                GradBuddy expects about {formatMoney(plan.firstYearLoans)} in
+                first-year loans. That money arrives with your aid, not before
+                your bill.
+              </p>
+            ) : null}
           </>
         ) : (
           <p className="font-display relative mt-2 text-4xl leading-tight font-extrabold tracking-tight md:text-5xl">
@@ -73,8 +81,8 @@ export function GapResults({ plan }: { plan: Plan }) {
 
       {gap.weeks.length > 0 && (
         <div className="rounded-3xl border border-purple-100 bg-white p-6 md:p-8">
-          <p className="mb-5 text-xs font-bold tracking-widest text-purple-600 uppercase">
-            Week by week
+          <p className="mb-5 text-sm font-bold text-purple-800">
+            Balance, week by week
           </p>
           <GapTimeline weeks={gap.weeks} />
         </div>
@@ -82,6 +90,7 @@ export function GapResults({ plan }: { plan: Plan }) {
 
       <PlanCard plan={plan} />
       {hasGap && <EarnCta />}
+      <MajorCompare plan={plan} />
     </motion.div>
   );
 }

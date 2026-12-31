@@ -1,142 +1,79 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import {
+  CancelNeedButton,
+  ClaimNeedButton,
+  ConfirmNeedButton,
+  ReleaseNeedButton,
+} from "~/app/_components/feed/need-actions";
+import {
+  CancelOfferButton,
+  ClaimOfferButton,
+} from "~/app/_components/feed/offer-actions";
+import { ButtonLink } from "~/app/_components/ui/button";
+import { type FeedItem } from "~/lib/feed";
 
-import { Button, ButtonLink } from "~/app/_components/ui/button";
-import { api } from "~/trpc/react";
+type FeedActionProps = { item: FeedItem; currentUserId: string | null };
 
-type ActionButtonProps = {
-  label: string;
-  doneLabel: string;
-  pending: boolean;
-  done: boolean;
-  error?: string;
-  onClick: () => void;
-};
+const Status = ({ children }: { children: React.ReactNode }) => (
+  <span className="text-right text-xs font-bold tracking-wide text-purple-800 uppercase">
+    {children}
+  </span>
+);
 
-function ActionButton({
-  label,
-  doneLabel,
-  pending,
-  done,
-  error,
-  onClick,
-}: ActionButtonProps) {
+function OwnNeed({ item }: { item: FeedItem }) {
+  if (item.claimedById) {
+    return (
+      <ConfirmNeedButton
+        id={item.id}
+        helper={item.claimedByName?.split(" ")[0] ?? "them"}
+      />
+    );
+  }
   return (
-    <div className="flex flex-col items-end">
-      <AnimatePresence mode="wait" initial={false}>
-        {done ? (
-          <motion.span
-            key="done"
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 400, damping: 18 }}
-            className="inline-flex items-center gap-2 rounded-full bg-purple-600 px-5 py-3 text-sm font-bold text-white"
-          >
-            <span aria-hidden>✓</span> {doneLabel}
-          </motion.span>
-        ) : (
-          <motion.div
-            key="button"
-            exit={{ scale: 0.7, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Button onClick={onClick} disabled={pending}>
-              {pending ? "Working…" : label}
-            </Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      {error && (
-        <p
-          role="alert"
-          className="mt-2 max-w-48 text-right text-xs font-medium text-fuchsia-700"
-        >
-          {error}
-        </p>
-      )}
+    <div className="flex flex-col items-end gap-2">
+      <Status>Your post</Status>
+      <CancelNeedButton id={item.id} />
     </div>
   );
 }
 
-function useRefresh() {
-  const utils = api.useUtils();
-  return async (remove: () => Promise<unknown>) => {
-    await utils.credit.getBalance.invalidate();
-    void utils.credit.getTransactions.invalidate();
-    void utils.need.getMine.invalidate();
-    void utils.offer.getMine.invalidate();
-    window.setTimeout(() => void remove(), 1600);
-  };
-}
-
-type ActionProps = { id: string; credits: number };
-
-function NeedAction({ id, credits }: ActionProps) {
-  const utils = api.useUtils();
-  const refresh = useRefresh();
-  const fulfill = api.need.fulfill.useMutation({
-    onSuccess: () => refresh(() => utils.need.getAll.invalidate()),
-  });
-
-  return (
-    <ActionButton
-      label="I got you"
-      doneLabel={`+${credits} credits`}
-      pending={fulfill.isPending}
-      done={fulfill.isSuccess}
-      error={fulfill.error?.message}
-      onClick={() => fulfill.mutate({ id })}
-    />
-  );
-}
-
-function OfferAction({ id, credits }: ActionProps) {
-  const utils = api.useUtils();
-  const refresh = useRefresh();
-  const claim = api.offer.claim.useMutation({
-    onSuccess: () => refresh(() => utils.offer.getAll.invalidate()),
-  });
-
-  return (
-    <ActionButton
-      label={`Claim for ${credits}`}
-      doneLabel={`Claimed, -${credits}`}
-      pending={claim.isPending}
-      done={claim.isSuccess}
-      error={claim.error?.message}
-      onClick={() => claim.mutate({ id })}
-    />
-  );
-}
-
-type FeedActionProps = ActionProps & {
-  kind: "need" | "offer";
-  ownerId: string;
-  currentUserId: string | null;
-};
-
-export function FeedAction({
-  kind,
-  ownerId,
+function OtherNeed({
+  item,
   currentUserId,
-  ...rest
-}: FeedActionProps) {
+}: {
+  item: FeedItem;
+  currentUserId: string;
+}) {
+  if (item.claimedById === currentUserId) {
+    return <ReleaseNeedButton id={item.id} />;
+  }
+  if (item.claimedById) return <Status>Someone is on it</Status>;
+  return <ClaimNeedButton id={item.id} credits={item.credits} />;
+}
+
+export function FeedAction({ item, currentUserId }: FeedActionProps) {
   if (!currentUserId) {
     return (
-      <ButtonLink href="/api/auth/signin" variant="outline">
-        Sign in to {kind === "need" ? "help" : "claim"}
+      <ButtonLink href="/signin" variant="outline">
+        Sign in to {item.kind === "need" ? "help" : "claim"}
       </ButtonLink>
     );
   }
 
-  if (ownerId === currentUserId) {
-    return (
-      <span className="text-xs font-bold tracking-widest text-purple-400 uppercase">
-        Your post
-      </span>
+  const mine = item.ownerId === currentUserId;
+
+  if (item.kind === "offer") {
+    return mine ? (
+      <CancelOfferButton id={item.id} />
+    ) : (
+      <ClaimOfferButton id={item.id} credits={item.credits} />
     );
   }
 
-  return kind === "need" ? <NeedAction {...rest} /> : <OfferAction {...rest} />;
+  return mine ? (
+    <OwnNeed item={item} />
+  ) : (
+    <OtherNeed item={item} currentUserId={currentUserId} />
+  );
 }

@@ -1,24 +1,47 @@
+import { useId } from "react";
+
 export const fieldClass =
-  "w-full rounded-2xl border border-purple-200 bg-purple-50/40 px-4 py-3.5 text-base outline-none transition duration-300 placeholder:text-purple-900/30 hover:border-purple-300 focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-200/60 disabled:opacity-50";
+  "w-full rounded-2xl border border-purple-300 bg-purple-50/50 px-4 py-3.5 text-base outline-none transition duration-300 placeholder:text-purple-900/50 hover:border-purple-400 focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-300/60 disabled:opacity-60";
 
 type FieldProps = {
   label: string;
   hint?: string;
+  group?: boolean;
   children: React.ReactNode;
 };
 
-export function Field({ label, hint, children }: FieldProps) {
+const labelClass =
+  "flex items-baseline justify-between gap-3 text-xs font-bold tracking-widest text-purple-900/75 uppercase";
+
+const Hint = ({ hint }: { hint?: string }) =>
+  hint ? (
+    <span className="font-medium tracking-normal text-purple-900/70 normal-case">
+      {hint}
+    </span>
+  ) : null;
+
+export function Field({ label, hint, group, children }: FieldProps) {
+  const id = useId();
+
+  if (group) {
+    return (
+      <div role="group" aria-labelledby={id} className="space-y-2">
+        <span id={id} className={labelClass}>
+          {label}
+          <Hint hint={hint} />
+        </span>
+        {children}
+      </div>
+    );
+  }
+
   return (
-    <div className="block space-y-2">
-      <span className="flex items-baseline justify-between text-xs font-bold tracking-widest text-purple-900/60 uppercase">
+    <label className="block space-y-2">
+      <span className={labelClass}>
         {label}
-        {hint && (
-          <span className="font-medium tracking-normal text-purple-900/40 normal-case">
-            {hint}
-          </span>
-        )}
+        <Hint hint={hint} />
       </span>
       {children}
-    </div>
+    </label>
   );
 }

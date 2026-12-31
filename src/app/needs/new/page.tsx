@@ -6,15 +6,12 @@ import { auth } from "~/server/auth";
 
 export default async function NewNeedPage() {
   const session = await auth();
-  if (!session?.user) redirect("/api/auth/signin?callbackUrl=/needs/new");
+  if (!session?.user) redirect("/signin?callbackUrl=/needs/new");
 
   return (
     <PostShell
-      eyebrow="New need"
       heading="What do you need?"
-      lines={
-        "Set a credit price. Whoever says \u201CI got you\u201D earns it from your balance."
-      }
+      lines="Your credits are held until someone helps and you confirm. Cancel any time for a full refund."
     >
       <NeedForm />
     </PostShell>

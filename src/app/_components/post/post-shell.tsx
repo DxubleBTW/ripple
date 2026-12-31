@@ -1,16 +1,10 @@
 type PostShellProps = {
-  eyebrow: string;
   heading: string;
   lines: string;
   children: React.ReactNode;
 };
 
-export function PostShell({
-  eyebrow,
-  heading,
-  lines,
-  children,
-}: PostShellProps) {
+export function PostShell({ heading, lines, children }: PostShellProps) {
   return (
     <main className="relative overflow-hidden pt-32 md:pt-40">
       <div
@@ -19,13 +13,10 @@ export function PostShell({
       />
       <div className="wrap grid gap-10 pb-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <div className="lg:sticky lg:top-36 lg:self-start">
-          <p className="text-xs font-bold tracking-widest text-purple-600 uppercase">
-            {eyebrow}
-          </p>
-          <h1 className="font-display mt-3 text-6xl leading-[0.9] font-extrabold tracking-tighter md:text-8xl">
+          <h1 className="font-display text-5xl leading-[0.9] font-extrabold tracking-tighter sm:text-6xl md:text-8xl">
             {heading}
           </h1>
-          <p className="mt-5 max-w-md text-lg text-purple-950/60">{lines}</p>
+          <p className="mt-5 max-w-md text-lg text-purple-950/75">{lines}</p>
         </div>
         {children}
       </div>

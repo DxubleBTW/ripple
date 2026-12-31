@@ -7,6 +7,7 @@ type ProfileHeaderProps = {
   balance?: number;
   earned: number;
   spent: number;
+  held: number;
 };
 
 function Tile({
@@ -21,7 +22,7 @@ function Tile({
       <p className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
         {children}
       </p>
-      <p className="mt-1 text-[11px] font-bold tracking-widest text-white/60 uppercase">
+      <p className="mt-1 text-[11px] font-bold tracking-widest text-white/85 uppercase">
         {label}
       </p>
     </div>
@@ -33,6 +34,7 @@ export function ProfileHeader({
   balance,
   earned,
   spent,
+  held,
 }: ProfileHeaderProps) {
   return (
     <header className="from-ink via-grape relative isolate overflow-hidden bg-gradient-to-br to-purple-800 pt-32 pb-14 text-white md:pt-40">
@@ -41,13 +43,10 @@ export function ProfileHeader({
         className="animate-float absolute top-0 -right-32 -z-10 size-[28rem] rounded-full bg-fuchsia-500/30 blur-[100px]"
       />
       <div className="wrap">
-        <p className="text-xs font-bold tracking-widest text-purple-300 uppercase">
-          Your ripple
-        </p>
-        <h1 className="font-display mt-3 text-5xl leading-[0.9] font-extrabold tracking-tighter md:text-8xl">
+        <h1 className="font-display text-5xl leading-[0.9] font-extrabold tracking-tighter md:text-8xl">
           {name}
         </h1>
-        <div className="mt-10 grid grid-cols-3 gap-3 md:gap-5">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-5">
           <Tile label="Balance">
             {balance === undefined ? "–" : <CountUp value={balance} />}
           </Tile>
@@ -56,6 +55,9 @@ export function ProfileHeader({
           </Tile>
           <Tile label="Spent">
             <CountUp value={spent} prefix="-" />
+          </Tile>
+          <Tile label="Held for posts">
+            <CountUp value={held} />
           </Tile>
         </div>
       </div>

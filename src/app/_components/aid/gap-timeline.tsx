@@ -10,9 +10,16 @@ export function GapTimeline({ weeks }: { weeks: GapWeek[] }) {
 
   return (
     <div>
+      <ul className="sr-only">
+        {weeks.map((week) => (
+          <li key={week.index}>
+            Week of {formatDate(week.startsOn)}: {formatMoney(week.balance)}
+            {week.short ? ", short" : ", covered"}
+          </li>
+        ))}
+      </ul>
       <div
-        role="img"
-        aria-label="Weekly balance until your aid arrives"
+        aria-hidden
         className="flex h-44 items-end gap-1.5 overflow-x-auto pb-1"
       >
         {weeks.map((week) => (
@@ -37,7 +44,7 @@ export function GapTimeline({ weeks }: { weeks: GapWeek[] }) {
           />
         ))}
       </div>
-      <div className="mt-3 flex justify-between text-xs font-semibold text-purple-900/50">
+      <div className="mt-3 flex justify-between text-xs font-semibold text-purple-900/80">
         <span>{weeks[0] ? formatDate(weeks[0].startsOn) : ""}</span>
         <span className="flex gap-4">
           <span className="flex items-center gap-1.5">

@@ -8,7 +8,12 @@ import {
 } from "~/app/_components/aid/college-picker";
 import { Arrow, Button } from "~/app/_components/ui/button";
 import { Field, fieldClass } from "~/app/_components/ui/field";
-import { toDateInput, parseAidForm, type AidFormValues } from "~/lib/aid-form";
+import {
+  parseAidForm,
+  todayInput,
+  toDateInput,
+  type AidFormValues,
+} from "~/lib/aid-form";
 import { type RouterOutputs, api } from "~/trpc/react";
 
 type AidGapFormProps = { initial: RouterOutputs["aid"]["get"] };
@@ -53,7 +58,31 @@ export function AidGapForm({ initial }: AidGapFormProps) {
   const handleCollege = (college: CollegeValue) =>
     setValues((current) => ({ ...current, ...college }));
 
-  const error = formError ?? save.error?.message;
+  const estimate = api.aid.estimate.useMutation({
+    onSuccess: (data) =>
+      setValues((current) => ({
+        ...current,
+        billAmount: String(data.termBill),
+        weeklyLiving: String(data.weeklyLiving),
+      })),
+  });
+
+  const canEstimate =
+    !!values.state &&
+    !!values.collegeId &&
+    !!values.major &&
+    values.familyIncome.trim() !== "" &&
+    Number(values.familyIncome) >= 0;
+
+  const runEstimate = () =>
+    estimate.mutate({
+      collegeId: values.collegeId,
+      major: values.major,
+      state: values.state,
+      familyIncome: Math.round(Number(values.familyIncome)),
+    });
+
+  const error = formError ?? save.error?.message ?? estimate.error?.message;
 
   return (
     <form
@@ -64,6 +93,7 @@ export function AidGapForm({ initial }: AidGapFormProps) {
         <Field label="Aid disbursement date">
           <input
             type="date"
+            min={todayInput()}
             className={fieldClass}
             value={values.disbursementDate}
             onChange={set("disbursementDate")}
@@ -104,7 +134,7 @@ export function AidGapForm({ initial }: AidGapFormProps) {
       </div>
 
       <div className="border-t border-purple-100 pt-6">
-        <p className="mb-5 text-sm text-purple-950/60">
+        <p className="mb-5 text-sm text-purple-950/80">
           GradBuddy needs your school and family income to build a repayment
           plan.
         </p>
@@ -121,6 +151,26 @@ export function AidGapForm({ initial }: AidGapFormProps) {
               onChange={set("familyIncome")}
             />
           </Field>
+          <div className="rounded-2xl bg-purple-50 p-4">
+            <p className="text-sm text-purple-950/80">
+              Not sure what your bill is? GradBuddy prices tuition, housing and
+              aid for your school and major. We turn that into a term bill and
+              weekly living costs you can edit.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3"
+              disabled={!canEstimate || estimate.isPending}
+              onClick={runEstimate}
+            >
+              {estimate.isPending
+                ? "Asking GradBuddy"
+                : estimate.isSuccess
+                  ? "Re-estimate with GradBuddy"
+                  : "Estimate with GradBuddy"}
+            </Button>
+          </div>
         </div>
       </div>
 

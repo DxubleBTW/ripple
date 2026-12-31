@@ -8,11 +8,16 @@ import { api } from "~/trpc/react";
 export function NeedForm() {
   const router = useRouter();
   const utils = api.useUtils();
+  const balance = api.credit.getBalance.useQuery();
 
   const create = api.need.create.useMutation({
     onSuccess: async () => {
-      await utils.need.getAll.invalidate();
-      void utils.need.getMine.invalidate();
+      await Promise.all([
+        utils.need.getAll.invalidate(),
+        utils.need.getMine.invalidate(),
+        utils.credit.getBalance.invalidate(),
+        utils.credit.getTransactions.invalidate(),
+      ]);
       router.push("/#board");
     },
   });
@@ -20,9 +25,16 @@ export function NeedForm() {
   return (
     <PostForm
       submitLabel="Post need"
+      withNeedFields
+      maxCredits={balance.data}
+      creditHint={
+        balance.data === undefined
+          ? undefined
+          : `Held from your ${balance.data} credits`
+      }
       isPending={create.isPending || create.isSuccess}
       serverError={create.error?.message}
-      onSubmit={(input) => create.mutate(input)}
+      onSubmit={(input, extras) => create.mutate({ ...input, ...extras })}
     />
   );
 }

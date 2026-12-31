@@ -8,25 +8,36 @@ import { CreditStepper } from "~/app/_components/post/credit-stepper";
 import { CategoryChips } from "~/app/_components/post/category-chips";
 import { Field, fieldClass } from "~/app/_components/ui/field";
 import { type Category } from "~/lib/categories";
+import { DATE_ONLY } from "~/lib/aid-form";
 import { postSchema, type PostInput } from "~/lib/schemas";
+
+export type PostExtras = { neededBy: Date | null; contact: string | null };
 
 type PostFormProps = {
   submitLabel: string;
   isPending: boolean;
   serverError?: string;
-  onSubmit: (input: PostInput) => void;
+  withNeedFields?: boolean;
+  maxCredits?: number;
+  creditHint?: string;
+  onSubmit: (input: PostInput, extras: PostExtras) => void;
 };
 
 export function PostForm({
   submitLabel,
   isPending,
   serverError,
+  withNeedFields,
+  maxCredits,
+  creditHint,
   onSubmit,
 }: PostFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Category>("tutoring");
   const [credits, setCredits] = useState(1);
+  const [neededBy, setNeededBy] = useState("");
+  const [contact, setContact] = useState("");
   const [validationError, setValidationError] = useState<string>();
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -41,8 +52,19 @@ export function PostForm({
       setValidationError(parsed.error.issues[0]?.message);
       return;
     }
+    if (neededBy && !DATE_ONLY.test(neededBy)) {
+      setValidationError("Pick a valid needed-by date.");
+      return;
+    }
+    if (withNeedFields && maxCredits !== undefined && credits > maxCredits) {
+      setValidationError(`You only have ${maxCredits} credits to spend.`);
+      return;
+    }
     setValidationError(undefined);
-    onSubmit(parsed.data);
+    onSubmit(parsed.data, {
+      neededBy: neededBy ? new Date(`${neededBy}T00:00:00Z`) : null,
+      contact: contact.trim() || null,
+    });
   };
 
   const error = validationError ?? serverError;
@@ -73,13 +95,35 @@ export function PostForm({
         />
       </Field>
 
-      <Field label="Category">
+      <Field label="Category" group>
         <CategoryChips value={category} onChange={setCategory} />
       </Field>
 
-      <Field label="Credit cost">
-        <CreditStepper value={credits} onChange={setCredits} />
+      <Field label="Credit cost" hint={creditHint} group>
+        <CreditStepper value={credits} onChange={setCredits} max={maxCredits} />
       </Field>
+
+      {withNeedFields && (
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Needed by" hint="Optional">
+            <input
+              type="date"
+              className={fieldClass}
+              value={neededBy}
+              onChange={(e) => setNeededBy(e.target.value)}
+            />
+          </Field>
+          <Field label="How to reach you" hint="Shown to your helper only">
+            <input
+              className={fieldClass}
+              value={contact}
+              maxLength={120}
+              placeholder="Library 2nd floor, or your email"
+              onChange={(e) => setContact(e.target.value)}
+            />
+          </Field>
+        </div>
+      )}
 
       {error && (
         <motion.p

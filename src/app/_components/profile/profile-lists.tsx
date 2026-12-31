@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  CancelNeedButton,
+  ConfirmNeedButton,
+  ReleaseNeedButton,
+} from "~/app/_components/feed/need-actions";
+import { CancelOfferButton } from "~/app/_components/feed/offer-actions";
 import { HistoryRow } from "~/app/_components/profile/history-row";
 import { EmptyState } from "~/app/_components/ui/states";
 import { categoryLabel } from "~/lib/categories";
@@ -7,6 +13,7 @@ import { timeAgo } from "~/lib/time";
 import { type RouterOutputs } from "~/trpc/react";
 
 type Needs = RouterOutputs["need"]["getMine"];
+type Need = Needs[number];
 type Offers = RouterOutputs["offer"]["getMine"];
 type Transactions = RouterOutputs["credit"]["getTransactions"];
 
@@ -14,12 +21,48 @@ const List = ({ children }: { children: React.ReactNode }) => (
   <ul className="space-y-3">{children}</ul>
 );
 
+const firstName = (name: string | null | undefined) =>
+  name?.split(" ")[0] ?? "them";
+
+function needBadge(need: Need, userId: string) {
+  if (need.cancelled) return "Cancelled";
+  if (need.fulfilled) return "Fulfilled";
+  if (need.claimedById) {
+    return need.claimedById === userId
+      ? "You are on it"
+      : `${firstName(need.claimedBy?.name)} is on it`;
+  }
+  return "Open";
+}
+
+function needAction(need: Need, userId: string) {
+  if (need.fulfilled || need.cancelled) return null;
+  if (need.createdById === userId) {
+    return need.claimedById ? (
+      <ConfirmNeedButton
+        id={need.id}
+        helper={firstName(need.claimedBy?.name)}
+      />
+    ) : (
+      <CancelNeedButton id={need.id} />
+    );
+  }
+  return need.claimedById === userId ? (
+    <ReleaseNeedButton id={need.id} />
+  ) : null;
+}
+
+function needTone(need: Need, userId: string) {
+  if (!need.fulfilled) return "neutral" as const;
+  return need.createdById === userId ? ("down" as const) : ("up" as const);
+}
+
 export function NeedList({ needs, userId }: { needs: Needs; userId: string }) {
   if (needs.length === 0) {
     return (
       <EmptyState
         title="No needs yet"
-        body="Post a need, or fulfill someone else's, and it shows up here."
+        body="Post a need, or help someone else, and it shows up here."
         href="/needs/new"
         cta="Post a need"
       />
@@ -34,15 +77,11 @@ export function NeedList({ needs, userId }: { needs: Needs; userId: string }) {
           index={index}
           title={need.title}
           meta={`${need.createdById === userId ? "You asked" : "You helped"} · ${categoryLabel(need.category)} · ${timeAgo(need.createdAt)}`}
-          badge={need.fulfilled ? "Fulfilled" : "Open"}
+          badge={needBadge(need, userId)}
           amount={`${need.credits}`}
-          tone={
-            !need.fulfilled
-              ? "neutral"
-              : need.createdById === userId
-                ? "down"
-                : "up"
-          }
+          tone={needTone(need, userId)}
+          note={need.contact ? `Contact: ${need.contact}` : undefined}
+          action={needAction(need, userId)}
         />
       ))}
     </List>
@@ -75,7 +114,9 @@ export function OfferList({
           index={index}
           title={offer.title}
           meta={`${offer.createdById === userId ? "You offered" : "You claimed"} · ${categoryLabel(offer.category)} · ${timeAgo(offer.createdAt)}`}
-          badge={offer.claimed ? "Claimed" : "Open"}
+          badge={
+            offer.cancelled ? "Withdrawn" : offer.claimed ? "Claimed" : "Open"
+          }
           amount={`${offer.credits}`}
           tone={
             !offer.claimed
@@ -83,6 +124,13 @@ export function OfferList({
               : offer.createdById === userId
                 ? "up"
                 : "down"
+          }
+          action={
+            offer.createdById === userId &&
+            !offer.claimed &&
+            !offer.cancelled ? (
+              <CancelOfferButton id={offer.id} />
+            ) : null
           }
         />
       ))}

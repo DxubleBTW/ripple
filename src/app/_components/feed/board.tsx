@@ -3,85 +3,69 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 
-import { FeedCard, type FeedItem } from "~/app/_components/feed/feed-card";
+import { FeedCard } from "~/app/_components/feed/feed-card";
+import { useFeed } from "~/app/_components/feed/use-feed";
 import {
   EmptyState,
   ErrorState,
   SkeletonList,
 } from "~/app/_components/ui/states";
-import { Tabs } from "~/app/_components/ui/tabs";
+import { ToggleGroup } from "~/app/_components/ui/toggle-group";
 import { FILTER_LABELS, FILTERS, type CategoryFilter } from "~/lib/categories";
-import { api } from "~/trpc/react";
+import { SORT_LABELS, SORTS, sortItems, type Sort } from "~/lib/feed";
 
-type Row = {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  credits: number;
-  createdAt: Date;
-  createdBy: { id: string; name: string | null };
-};
+const CATEGORY_OPTIONS = FILTERS.map((id) => ({
+  id,
+  label: FILTER_LABELS[id],
+}));
 
-const toItem =
-  (kind: FeedItem["kind"]) =>
-  (row: Row): FeedItem => ({
-    id: row.id,
-    kind,
-    title: row.title,
-    description: row.description,
-    category: row.category,
-    credits: row.credits,
-    createdAt: row.createdAt,
-    ownerId: row.createdBy.id,
-    ownerName: row.createdBy.name,
-  });
-
-const TABS = FILTERS.map((id) => ({ id, label: FILTER_LABELS[id] }));
+const SORT_OPTIONS = SORTS.map((id) => ({ id, label: SORT_LABELS[id] }));
 
 export function Board({ currentUserId }: { currentUserId: string | null }) {
   const [filter, setFilter] = useState<CategoryFilter>("all");
-  const needs = api.need.getAll.useQuery();
-  const offers = api.offer.getAll.useQuery();
+  const [sort, setSort] = useState<Sort>("newest");
+  const feed = useFeed();
 
-  const items = useMemo(
-    () =>
-      [
-        ...(needs.data ?? []).map(toItem("need")),
-        ...(offers.data ?? []).map(toItem("offer")),
-      ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
-    [needs.data, offers.data],
-  );
-
-  const visible = useMemo(
-    () =>
-      filter === "all" ? items : items.filter((i) => i.category === filter),
-    [items, filter],
-  );
-
-  const retry = () => {
-    void needs.refetch();
-    void offers.refetch();
-  };
+  const visible = useMemo(() => {
+    const filtered =
+      filter === "all"
+        ? feed.items
+        : feed.items.filter((item) => item.category === filter);
+    return sortItems(filtered, sort);
+  }, [feed.items, filter, sort]);
 
   return (
     <section id="board" className="wrap scroll-mt-24 py-16 md:py-24">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <h2 className="font-display text-6xl leading-[0.9] font-extrabold tracking-tighter md:text-8xl">
-          The board<span className="text-purple-600">.</span>
+      <div className="flex flex-col gap-6">
+        <h2 className="font-display text-5xl leading-[0.9] font-extrabold tracking-tighter sm:text-6xl md:text-8xl">
+          The board<span className="text-purple-700">.</span>
         </h2>
-        <Tabs
-          tabs={TABS}
-          value={filter}
-          onChange={setFilter}
-          layoutId="board-filter"
-        />
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <ToggleGroup
+            label="Filter by category"
+            options={CATEGORY_OPTIONS}
+            value={filter}
+            onChange={setFilter}
+            layoutId="board-filter"
+          />
+          <ToggleGroup
+            label="Sort the board"
+            options={SORT_OPTIONS}
+            value={sort}
+            onChange={setSort}
+            layoutId="board-sort"
+            className="md:ml-auto"
+          />
+        </div>
       </div>
 
       <div className="mt-10">
-        {needs.isError || offers.isError ? (
-          <ErrorState message="Could not load the board." onRetry={retry} />
-        ) : needs.isPending || offers.isPending ? (
+        {feed.isError ? (
+          <ErrorState
+            message="Could not load the board."
+            onRetry={feed.refetch}
+          />
+        ) : feed.isPending ? (
           <SkeletonList count={4} className="md:grid-cols-2" />
         ) : visible.length === 0 ? (
           <EmptyState
