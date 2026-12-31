@@ -37,9 +37,7 @@ export function GapTimeline({ weeks }: { weeks: GapWeek[] }) {
             }}
             className={cn(
               "min-w-3 flex-1 rounded-t-lg transition-opacity hover:opacity-70",
-              week.short
-                ? "bg-gradient-to-t from-fuchsia-600 to-fuchsia-400"
-                : "bg-gradient-to-t from-purple-500 to-purple-300",
+              week.short ? "bg-fuchsia-600" : "bg-purple-500",
             )}
           />
         ))}

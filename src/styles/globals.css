@@ -8,15 +8,22 @@
     var(--font-display), var(--font-geist-sans), ui-sans-serif, system-ui,
     sans-serif;
 
-  --color-ink: #12061f;
-  --color-grape: #2a0e5a;
-  --color-lilac: #efe7ff;
+  --color-ink: #1c0f33;
+  --color-grape: #4c1d95;
+  --color-lilac: #f0e8ff;
+  --color-mist: #e4d7ff;
+  --color-tone-tutoring: #8b3cf0;
+  --color-tone-ride: #0e8aa8;
+  --color-tone-textbook: #c2570c;
+  --color-tone-notes: #d4337f;
+  --color-tone-other: #4f5bd5;
 
   --animate-ring: ring 7s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
   --animate-marquee: marquee 38s linear infinite;
   --animate-float: float 11s ease-in-out infinite;
   --animate-click: click 0.9s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
   --animate-shimmer: shimmer 1.8s linear infinite;
+  --animate-bob: bob 6s ease-in-out infinite;
   --animate-pop: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 
   @keyframes ring {
@@ -46,6 +53,16 @@
     }
     50% {
       transform: translate3d(30px, -36px, 0) scale(1.08);
+    }
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
     }
   }
 
@@ -90,6 +107,21 @@
   -webkit-text-stroke: 1.5px currentColor;
 }
 
+@utility bg-pond {
+  background-color: #7c3aed;
+  background-image:
+    radial-gradient(60rem 36rem at 85% -10%, rgb(214 140 255 / 0.55), transparent 60%),
+    radial-gradient(40rem 30rem at 0% 100%, rgb(99 102 241 / 0.45), transparent 60%),
+    linear-gradient(135deg, #6d28d9 0%, #8b3cf0 55%, #a855f7 100%);
+}
+
+@utility bg-lagoon {
+  background-color: var(--color-lilac);
+  background-image:
+    radial-gradient(50rem 24rem at 10% 0%, rgb(255 255 255 / 0.9), transparent 70%),
+    radial-gradient(40rem 26rem at 100% 100%, rgb(196 168 255 / 0.55), transparent 70%);
+}
+
 @utility skeleton {
   background-image: linear-gradient(
     90deg,
@@ -111,7 +143,7 @@ html {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-purple-500);
+  outline: 2px solid var(--color-purple-700);
   outline-offset: 3px;
 }
 

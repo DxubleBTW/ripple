@@ -43,7 +43,7 @@ export function GapResults({ plan }: { plan: Plan }) {
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-5"
     >
-      <div className="from-ink via-grape relative overflow-hidden rounded-[2rem] bg-gradient-to-br to-purple-800 p-7 text-white md:p-9">
+      <div className="bg-pond relative overflow-hidden rounded-[2rem] p-7 text-white md:p-9">
         <div
           aria-hidden
           className="animate-float absolute -top-16 -right-16 size-64 rounded-full bg-fuchsia-500/30 blur-[70px]"

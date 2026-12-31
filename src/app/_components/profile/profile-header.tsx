@@ -37,7 +37,7 @@ export function ProfileHeader({
   held,
 }: ProfileHeaderProps) {
   return (
-    <header className="from-ink via-grape relative isolate overflow-hidden bg-gradient-to-br to-purple-800 pt-32 pb-14 text-white md:pt-40">
+    <header className="bg-pond relative isolate overflow-hidden pt-32 pb-14 text-white md:pt-40">
       <div
         aria-hidden
         className="animate-float absolute top-0 -right-32 -z-10 size-[28rem] rounded-full bg-fuchsia-500/30 blur-[100px]"

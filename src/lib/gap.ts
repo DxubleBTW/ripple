@@ -81,6 +81,9 @@ export function projectGapAfterHelping(gap: GapResult, credits: number) {
   };
 }
 
+export const dateFromToday = (days: number, today = new Date()) =>
+  new Date(localCalendarDay(today) + days * DAY_MS);
+
 export const formatMoney = (value: number) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",

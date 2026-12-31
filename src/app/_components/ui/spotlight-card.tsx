@@ -25,7 +25,7 @@ export function SpotlightCard({ children, className }: SpotlightCardProps) {
       ref={ref}
       onPointerMove={handleMove}
       className={cn(
-        "group relative overflow-hidden rounded-3xl border border-purple-100 bg-white transition-all duration-500 hover:-translate-y-1 hover:border-purple-300 hover:shadow-2xl hover:shadow-purple-500/15",
+        "group relative overflow-hidden rounded-3xl border transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-purple-600/20",
         className,
       )}
     >
