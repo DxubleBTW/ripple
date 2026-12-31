@@ -9,7 +9,7 @@ export default async function AidGapPage() {
   if (!session?.user) redirect("/signin?callbackUrl=/aid-gap");
 
   return (
-    <main className="relative overflow-hidden pt-32 md:pt-40">
+    <main id="main" className="relative overflow-hidden pt-32 md:pt-40">
       <div
         aria-hidden
         className="animate-float absolute top-20 -left-40 -z-10 size-[30rem] rounded-full bg-purple-300/40 blur-[110px]"

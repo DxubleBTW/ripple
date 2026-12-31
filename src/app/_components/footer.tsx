@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="bg-ink relative mt-24 overflow-hidden pt-16 pb-28 text-white md:pb-10">
       <div className="wrap">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <p className="max-w-sm text-lg text-white/70">
+          <p className="max-w-sm text-lg text-white/90">
             Every favor is a ripple. Help someone today, get helped tomorrow.
           </p>
           <ul className="flex gap-6 text-sm font-semibold text-white/80">

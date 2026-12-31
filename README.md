@@ -7,10 +7,12 @@
 ## What it does
 
 - **Needs and offers board.** Every open request or offer in one feed, filterable by category (All, Tutoring, Rides, Textbooks, Notes, Other).
-- **Credits that move.** Press **I got you** on a need and the poster's credits transfer to you. Claim an offer and your credits transfer to the offerer. Both run inside one database transaction, so credits never duplicate or go negative.
+- **Credits you can trust.** Posting a need holds its credits in escrow. A helper presses **I got you** to claim it, and the poster confirms once help happened, which releases the credits to the helper. Cancel an open need for a full refund. Offers transfer credits when claimed. Every move writes a `CreditTransaction`.
 - **Full ledger.** Every earn and spend writes a `CreditTransaction`. The profile page shows your balance, earned and spent totals, your needs, your offers and the complete log.
 - **Aid gap planner.** Enter your aid disbursement date, an upcoming bill, weekly living costs and savings. Ripple maps the weeks you will be short and builds a repayment plan with the GradBuddy Plan API.
-- **Gap banner on the feed.** If a gap starts within 30 days, the feed shows: "You have a $X gap on [date]" with the highest-paying needs you could fulfill to earn credits this week.
+- **Gap banner on the feed.** If a gap starts within 30 days, the feed shows the date and size of the gap, the needs that land before it (soonest first), the credits you would earn, and what your gap shrinks to if you help. A credit is valued at $10 of help you would otherwise pay for. That is an assumption, stated in the banner.
+- **Try it without Google.** On the sign-in page, "Try the demo as Maya" signs in as a seeded student. Her GradBuddy plan is a real API call, and the data resets on every demo sign-in.
+- **Urgency.** Needs carry a needed-by date. Sort the board by newest, most urgent or most credits.
 - **Designed to feel alive.** Kinetic headline, parallax ripples, magnetic buttons, cursor spotlights on cards, sliding filter tabs, animated counters, page transitions and a click ripple. Motion respects `prefers-reduced-motion`. Layout is mobile first, with a bottom tab bar on phones.
 
 | Board | Aid gap |
@@ -32,7 +34,7 @@ Students rarely run out of money at a random moment. They run out in the weeks b
 3. Ripple computes the gap itself from the student's inputs. Starting with savings, it subtracts the upcoming bill, then subtracts living costs one week at a time until the disbursement date. Each week with a negative balance is a gap week, and the lowest balance is the gap amount (`src/lib/gap.ts`).
 4. If the first gap week is within 30 days, the feed banner appears and lists needs the student could fulfill to earn credits.
 
-The GradBuddy calls run server side in `src/server/gradbuddy.ts`, with zod validation of every response and a 30 second timeout. Lookup routes are cached for a day, as the API recommends.
+Beyond the plan itself, Ripple uses what GradBuddy returns to do real work. `POST /v1/plan` reports the student's tuition, housing, other costs and estimated grants, and "Estimate with GradBuddy" turns those into a term bill and weekly living costs. The plan's income share and starting salary show how heavy the payment will be. "What if you chose a different major?" reprices the same college with another major. A status line reads `GET /health`. Lookups are cached for a day, links are checked to be https on gradbuddy.io, and every response is validated with zod. The calls run server side in `src/server/gradbuddy.ts` behind per-user rate limits.
 
 ## Tech stack
 
@@ -66,13 +68,13 @@ Next.js 15 (App Router), TypeScript, Tailwind CSS 4, tRPC 11, Prisma with Postgr
    npm run dev
    ```
 
-Useful checks: `npm run typecheck`, `npm run lint`, `npm run build`.
+Useful checks: `npm run typecheck`, `npx eslint src`, `npm test`, `npm run build`.
 
 ## Project layout
 
 ```
 src/
-  app/                 routes: /, /needs/new, /offers/new, /profile, /aid-gap
+  app/                 routes: /, /signin, /needs/new, /offers/new, /profile, /aid-gap
     _components/       feed/, home/, post/, profile/, aid/, ui/
   server/
     api/routers/       need, offer, credit, aid
@@ -83,6 +85,19 @@ prisma/schema.prisma   User, Need, Offer, CreditTransaction, AidPlan
 
 ## Design notes
 
-- A need's credits are not held in escrow when it is posted. The poster must have enough credits at posting time and again when someone fulfills it. If the poster has spent them in between, the fulfillment is rejected and nothing moves.
-- Fulfilling and claiming use a conditional update inside a transaction, so two people pressing the button at once cannot both succeed.
-- Nobody can fulfill or claim their own post.
+- Escrow and confirmation. `need.create` debits the poster inside a transaction. `need.claim` uses a conditional `updateMany` so two helpers cannot both win. `need.confirm` releases the escrow, `need.cancel` refunds it. Needs created before escrow existed are charged at confirmation instead.
+- Credit moves between users always touch the lower user id first, so two opposite transfers cannot deadlock. Debits are conditional (`credits >= amount`), so a balance never goes negative.
+- A daily earning cap limits farming between throwaway accounts. Demo personas are exempt.
+- Dates are calendar days. The disbursement date is stored as a UTC date and compared with the viewer's local calendar day, so daylight saving changes cannot add a week.
+- Input is limited with zod everywhere, errors from the server are generic, and write endpoints have an in-memory rate limit. That limit is per server instance, which is enough for one deployment but not a replacement for an edge limiter.
+- Sessions are JWTs so the demo sign-in works next to Google and pages avoid a session lookup in the database.
+
+## Tests
+
+`npm test` runs unit tests for the gap math, form parsing, urgency sorting, ledger totals, rate limiting and the credit transfer logic (escrow, refund, lock order, daily cap).
+
+## Known limits
+
+- The gap is computed by Ripple from savings, the bill and weekly living costs. GradBuddy supplies the repayment plan and cost estimates.
+- Google sign-in needs the production redirect URI `https://<your-domain>/api/auth/callback/google` registered in Google Cloud.
+- The demo account is shared, so two people using it at once see each other''s changes.

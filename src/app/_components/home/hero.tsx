@@ -74,17 +74,7 @@ export function Hero() {
       </motion.div>
 
       <motion.div style={{ y: textY, opacity: fade }} className="wrap">
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.7 }}
-          className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-widest uppercase backdrop-blur"
-        >
-          <span className="size-1.5 animate-pulse rounded-full bg-purple-300" />
-          Campus peer-help economy
-        </motion.p>
-
-        <h1 className="font-display mt-6 text-[clamp(3.2rem,12.5vw,10.5rem)] leading-[0.88] font-extrabold tracking-tighter">
+        <h1 className="font-display text-[clamp(2.9rem,12vw,9rem)] leading-[0.88] font-extrabold tracking-tighter">
           <SplitText text="Ask for help." delay={0.2} />
           <br />
           <SplitText
@@ -98,7 +88,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.1, duration: 0.8 }}
-          className="mt-8 max-w-xl text-lg text-white/75 md:text-xl"
+          className="mt-8 max-w-xl text-lg text-white/90 md:text-xl"
         >
           Tutoring, rides, textbooks, notes. Earn credits by lending a hand and
           spend them when you need one. Every favor sends a ripple across

@@ -8,7 +8,7 @@ export default async function ProfilePage() {
   if (!session?.user) redirect("/signin?callbackUrl=/profile");
 
   return (
-    <main>
+    <main id="main">
       <ProfileView
         userId={session.user.id}
         name={session.user.name ?? "Student"}

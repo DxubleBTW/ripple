@@ -28,7 +28,7 @@ export function FeedCard({ item, currentUserId }: FeedCardProps) {
           >
             {isNeed ? "Need" : "Offer"}
           </span>
-          <span className="rounded-full bg-purple-50 px-3 py-1 text-purple-900/70">
+          <span className="rounded-full bg-purple-50 px-3 py-1 text-purple-900/80">
             {categoryLabel(item.category)}
           </span>
         </div>
@@ -36,7 +36,7 @@ export function FeedCard({ item, currentUserId }: FeedCardProps) {
           <span className="text-5xl font-extrabold tracking-tighter text-purple-600">
             {item.credits}
           </span>
-          <span className="block text-[10px] font-bold tracking-widest text-purple-900/50 uppercase">
+          <span className="block text-[10px] font-bold tracking-widest text-purple-900/75 uppercase">
             {item.credits === 1 ? "credit" : "credits"}
           </span>
         </p>
@@ -58,7 +58,7 @@ export function FeedCard({ item, currentUserId }: FeedCardProps) {
       <h3 className="font-display mt-4 text-2xl leading-tight font-bold tracking-tight">
         {item.title}
       </h3>
-      <p className="mt-2 line-clamp-3 text-sm break-words whitespace-pre-line text-purple-950/65">
+      <p className="mt-2 line-clamp-3 text-sm break-words whitespace-pre-line text-purple-950/80">
         {item.description}
       </p>
 
@@ -72,7 +72,7 @@ export function FeedCard({ item, currentUserId }: FeedCardProps) {
           </span>
           <div className="text-xs leading-tight">
             <p className="font-semibold">{owner}</p>
-            <p className="text-purple-900/50">{timeAgo(item.createdAt)}</p>
+            <p className="text-purple-900/75">{timeAgo(item.createdAt)}</p>
           </div>
         </div>
         <FeedAction item={item} currentUserId={currentUserId} />

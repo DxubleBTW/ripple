@@ -7,8 +7,8 @@ type Plan = NonNullable<RouterOutputs["aid"]["get"]>;
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <p className="font-display text-3xl font-extrabold tracking-tight text-purple-800">
+    <div className="min-w-0">
+      <p className="font-display text-2xl font-extrabold tracking-tight text-purple-800 sm:text-3xl">
         {value}
       </p>
       <p className="text-[11px] font-bold tracking-widest text-purple-900/75 uppercase">
@@ -45,7 +45,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
       {plan.planLead && (
         <p className="mt-2 text-purple-950/80">{plan.planLead}</p>
       )}
-      <div className="mt-6 grid grid-cols-3 gap-4">
+      <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
         <Figure
           label="Per month"
           value={plan.monthlyPayment ? formatMoney(plan.monthlyPayment) : "-"}

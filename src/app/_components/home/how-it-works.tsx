@@ -38,7 +38,7 @@ export function HowItWorks() {
               <h3 className="font-display mt-4 text-3xl font-bold">
                 {step.title}
               </h3>
-              <p className="mt-2 text-purple-950/65">{step.body}</p>
+              <p className="mt-2 text-purple-950/80">{step.body}</p>
             </SpotlightCard>
           </Reveal>
         ))}

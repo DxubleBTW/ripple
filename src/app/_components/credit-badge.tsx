@@ -20,7 +20,7 @@ export function CreditBadge() {
       ) : (
         <CountUp value={data} duration={0.8} />
       )}
-      <span className="hidden font-medium text-purple-900/60 sm:inline">
+      <span className="hidden font-medium text-purple-900/75 sm:inline">
         credits
       </span>
     </span>

@@ -36,7 +36,7 @@ export function EmptyState({ title, body, href, cta }: EmptyStateProps) {
         <span className="absolute inset-3 rounded-full bg-purple-600" />
       </div>
       <p className="font-display text-2xl font-bold">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-purple-950/60">{body}</p>
+      <p className="mt-1 max-w-sm text-sm text-purple-950/75">{body}</p>
       {href && cta && (
         <ButtonLink href={href} className="mt-6">
           {cta}

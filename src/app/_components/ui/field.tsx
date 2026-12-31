@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 export const fieldClass =
-  "w-full rounded-2xl border border-purple-300 bg-purple-50/50 px-4 py-3.5 text-base outline-none transition duration-300 placeholder:text-purple-900/50 hover:border-purple-400 focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-300/60 disabled:opacity-60";
+  "w-full rounded-2xl border border-purple-300 bg-purple-50/50 px-4 py-3.5 text-base outline-none transition duration-300 placeholder:text-purple-900/75 hover:border-purple-400 focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-300/60 disabled:opacity-60";
 
 type FieldProps = {
   label: string;
@@ -15,7 +15,7 @@ const labelClass =
 
 const Hint = ({ hint }: { hint?: string }) =>
   hint ? (
-    <span className="font-medium tracking-normal text-purple-900/70 normal-case">
+    <span className="font-medium tracking-normal text-purple-900/80 normal-case">
       {hint}
     </span>
   ) : null;

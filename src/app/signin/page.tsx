@@ -20,7 +20,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   if (session?.user) redirect(target);
 
   return (
-    <main className="relative overflow-hidden pt-32 pb-24 md:pt-44">
+    <main id="main" className="relative overflow-hidden pt-32 pb-24 md:pt-44">
       <div
         aria-hidden
         className="animate-float absolute top-10 -right-32 -z-10 size-[30rem] rounded-full bg-purple-300/40 blur-[110px]"

@@ -34,7 +34,13 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${geist.variable} ${display.variable}`}>
-      <body className="text-ink min-h-screen bg-[#faf7ff] font-sans antialiased">
+      <body className="text-ink min-h-dvh bg-[#faf7ff] pb-24 font-sans antialiased md:pb-0">
+        <a
+          href="#main"
+          className="focus:bg-ink sr-only z-[60] rounded-full px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
         <TRPCReactProvider>
           <MotionProvider>
             <Navbar />

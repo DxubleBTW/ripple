@@ -10,7 +10,7 @@ export default async function Home() {
   const currentUserId = session?.user?.id ?? null;
 
   return (
-    <main>
+    <main id="main">
       <Hero />
       <GapBanner currentUserId={currentUserId} />
       <Board currentUserId={currentUserId} />

@@ -6,7 +6,7 @@ type PostShellProps = {
 
 export function PostShell({ heading, lines, children }: PostShellProps) {
   return (
-    <main className="relative overflow-hidden pt-32 md:pt-40">
+    <main id="main" className="relative overflow-hidden pt-32 md:pt-40">
       <div
         aria-hidden
         className="animate-float absolute -top-20 -right-40 -z-10 size-[32rem] rounded-full bg-purple-300/40 blur-[110px]"

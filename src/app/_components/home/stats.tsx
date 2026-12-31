@@ -11,7 +11,7 @@ function Stat({ label, value }: StatProps) {
       <p className="font-display text-4xl font-extrabold tracking-tight md:text-6xl">
         {value === undefined ? "–" : <CountUp value={value} />}
       </p>
-      <p className="mt-1 text-xs font-semibold tracking-widest text-white/60 uppercase">
+      <p className="mt-1 text-xs font-semibold tracking-widest text-white/85 uppercase">
         {label}
       </p>
     </div>
