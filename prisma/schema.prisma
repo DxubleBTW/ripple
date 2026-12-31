@@ -104,6 +104,7 @@ model User {
     offersCreated   Offer[]             @relation("OffersCreated")
     offersClaimed   Offer[]             @relation("OffersClaimed")
     transactions    CreditTransaction[]
+    aidPlan         AidPlan?
 }
 
 model VerificationToken {
@@ -112,4 +113,27 @@ model VerificationToken {
     expires    DateTime
 
     @@unique([identifier, token])
+}
+
+model AidPlan {
+    id               String   @id @default(cuid())
+    user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId           String   @unique
+    disbursementDate DateTime
+    billAmount       Int
+    weeklyLiving     Int
+    savings          Int      @default(0)
+    collegeId        String
+    collegeName      String
+    major            String
+    state            String
+    familyIncome     Int
+    monthlyPayment   Float?
+    totalBorrowed    Float?
+    repaymentMonths  Int?
+    planTitle        String?
+    planLead         String?
+    planUrl          String?
+    createdAt        DateTime @default(now())
+    updatedAt        DateTime @updatedAt
 }
