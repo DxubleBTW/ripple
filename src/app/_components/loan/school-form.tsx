@@ -10,10 +10,16 @@ import { Button } from "~/app/_components/ui/button";
 import { Field, fieldClass } from "~/app/_components/ui/field";
 import { FormError } from "~/app/_components/ui/states";
 import { formatMoney } from "~/lib/gap";
+import { OVER_BUDGET } from "~/lib/plan-figures";
 import { toLoan, type Loan } from "~/lib/ripple";
 import { api } from "~/trpc/react";
 
-export type PickedSchool = { loan: Loan; label: string; url: string | null };
+export type PickedSchool = {
+  loan: Loan;
+  label: string;
+  url: string | null;
+  overBudget: boolean;
+};
 
 /** Lets a visitor see their own loan before they make an account. */
 export function SchoolForm({
@@ -35,7 +41,9 @@ export function SchoolForm({
       const loan = toLoan(plan);
       if (!loan) {
         setProblem(
-          "GradBuddy expects no borrowing for that school and income, so there is no loan to shorten.",
+          plan.totalBorrowed === 0
+            ? "GradBuddy expects no borrowing for that school and income, so there is no loan to shorten."
+            : "GradBuddy could not plan a loan for that school and major. Try another major.",
         );
         return;
       }
@@ -43,6 +51,7 @@ export function SchoolForm({
         loan,
         label: `${school.major} at ${school.collegeName}, family income ${formatMoney(Number(income))}`,
         url: plan.url,
+        overBudget: plan.kind === OVER_BUDGET,
       });
     },
   });

@@ -1,44 +1,47 @@
 # Ripple
 
-**Ask for help. Be the help.** Ripple is a campus peer-help economy built for CosmoHacks 2026. Students post needs (tutoring, rides, textbooks, notes) and offers, earn credits by helping classmates, and spend credits when they need a hand. A GradBuddy integration shows each student when their money will run short before financial aid lands, then points them to community needs that can earn credits in time.
+**One favor keeps going.** Ripple is a free campus favor exchange built for Cosmo Hacks 2026. Help a classmate and you earn credits. Spend them on help from anyone else on campus.
+
+**Credits aren't money.** You can't buy them, you can't cash them out, and Ripple never charges anyone.
 
 ![Home](docs/screenshots/home.png)
 
 ## What it does
 
-- **Needs and offers board.** Every open request or offer in one feed, filterable by category (All, Tutoring, Rides, Textbooks, Notes, Other).
-- **Credits you can trust.** Posting a need holds its credits in escrow. A helper presses **I got you** to claim it, and the poster confirms once help happened, which releases the credits to the helper. Cancel an open need for a full refund. Offers transfer credits when claimed. Every move writes a `CreditTransaction`.
-- **Full ledger.** Every earn and spend writes a `CreditTransaction`. The profile page shows your balance, earned and spent totals, your needs, your offers and the complete log.
-- **Aid gap planner.** Enter your aid disbursement date, an upcoming bill, weekly living costs and savings. Ripple maps the weeks you will be short and builds a repayment plan with the GradBuddy Plan API.
-- **Gap banner on the feed.** If a gap starts within 30 days, the feed shows the date and size of the gap, the needs that land before it (soonest first), the credits you would earn, and what your gap shrinks to if you help. A credit is valued at $10 of help you would otherwise pay for. That is an assumption, stated in the banner.
-- **Try it without Google.** On the sign-in page, "Try the demo as Maya" signs in as a seeded student. Her GradBuddy plan is a real API call, and the data resets on every demo sign-in.
-- **Urgency.** Needs carry a needed-by date. Sort the board by newest, most urgent or most credits.
-- **Designed to feel alive.** Kinetic headline, parallax ripples, magnetic buttons, cursor spotlights on cards, sliding filter tabs, animated counters, page transitions and a click ripple. Motion respects `prefers-reduced-motion`. Layout is mobile first, with a bottom tab bar on phones.
+- **The crowd.** The home page, the board and the post form share one 3D crowd. On the home page, tap anyone to pass a favor on, or scroll to follow one favor from you to Priya to Sam. On the board, each open post is a person you can tap.
+- **Needs and offers.** Ask for help or offer it: tutoring, rides, textbooks, notes and anything else. Filter by kind or category.
+- **Credits that are held until help happens.** Posting a need sets its credits aside. A helper presses **I got you**, and the poster confirms afterwards, which moves the credits. Cancelling an open need returns them all.
+- **Full history.** Your profile lists every credit you earned, spent and have on hold.
+- **Borrow less.** A what-if page built on GradBuddy. See below.
+- **Try it without an account.** **Try it as Maya** signs in as a made-up student. Her data resets on every demo sign-in.
 
-| Board | Aid gap |
+| Board | Borrow less |
 | --- | --- |
-| ![Board](docs/screenshots/board.png) | ![Aid gap](docs/screenshots/aid-gap.png) |
+| ![Board](docs/screenshots/board.png) | ![Borrow less](docs/screenshots/borrow-less.png) |
 
-| Profile | Post a need |
+| Profile | Ask for help |
 | --- | --- |
-| ![Profile](docs/screenshots/profile.png) | ![Post a need](docs/screenshots/post-need.png) |
+| ![Profile](docs/screenshots/profile.png) | ![Ask for help](docs/screenshots/post-need.png) |
 
-<img src="docs/screenshots/mobile-home.png" alt="Mobile home" width="260" /> <img src="docs/screenshots/mobile-board.png" alt="Mobile board" width="260" />
+<img src="docs/screenshots/mobile-home.png" alt="Home on a phone" width="260" /> <img src="docs/screenshots/mobile-board.png" alt="Board on a phone" width="260" />
 
-## The GradBuddy integration story
+## How GradBuddy fits
 
-Students rarely run out of money at a random moment. They run out in the weeks between a bill and the day financial aid lands. Ripple connects that moment to the community board.
+Students borrow to cover costs a classmate could sometimes cover for free: a textbook for one term, a ride home, a tutor. The **Borrow less** page asks one question. If a classmate covers something you were going to buy, how much less could you borrow?
 
-1. The student picks their state, college and major. Ripple loads colleges and majors live from `GET /v1/colleges` and `GET /v1/colleges/{id}/majors`.
-2. Ripple calls `POST https://plan.gradbuddy.io/v1/plan` with the student's college, major, state and family income. GradBuddy returns a loan plan: monthly payment, total borrowed, months to repay, a plain-language explanation and a link that opens the exact plan on GradBuddy. All of it is shown on the aid gap page.
-3. Ripple computes the gap itself from the student's inputs. Starting with savings, it subtracts the upcoming bill, then subtracts living costs one week at a time until the disbursement date. Each week with a negative balance is a gap week, and the lowest balance is the gap amount (`src/lib/gap.ts`).
-4. If the first gap week is within 30 days, the feed banner appears and lists needs the student could fulfill to earn credits.
+Ripple does not pay loans, and credits have no dollar value. The saving is real only if the student asks their aid office for a smaller loan, so the page writes that note for them.
 
-Beyond the plan itself, Ripple uses what GradBuddy returns to do real work. `POST /v1/plan` reports the student's tuition, housing, other costs and estimated grants, and "Estimate with GradBuddy" turns those into a term bill and weekly living costs. The plan's income share and starting salary show how heavy the payment will be. "What if you chose a different major?" reprices the same college with another major. A status line reads `GET /health`. Lookups are cached for a day, links are checked to be https on gradbuddy.io, and every response is validated with zod. The calls run server side in `src/server/gradbuddy.ts` behind per-user rate limits.
+1. **Your loan as a tower.** `POST /v1/plan` takes a school, major, state and family income, and returns the amount borrowed, the monthly payment and the number of payments. The tower has one sheet for each day of repayment. Visitors can try their own school without signing in.
+2. **What a favor changes.** Pick favors and the sheets you would no longer owe lift off. Ripple does this sum itself from the GradBuddy plan (`src/lib/ripple.ts`), using rough store prices.
+3. **A note to the aid office.** It asks for a smaller loan, or how to return the money within 120 days.
+4. **The weeks before aid lands.** From savings, the next bill and weekly costs, Ripple shows when money runs short (`src/lib/gap.ts`) and which offers on the board could help before then. GradBuddy can fill in typical costs for the school.
+5. **Another major.** Plans the same school with a different major, side by side.
+
+Colleges and majors come from `GET /v1/colleges` and `GET /v1/colleges/{id}/majors`. Calls run on the server in `src/server/gradbuddy.ts`, with rate limits, caching, and a zod check on every response. Before a visitor picks a school, the page shows a saved GradBuddy response for an economics student at UT Austin, and says it is an example.
 
 ## Tech stack
 
-Next.js 15 (App Router), TypeScript, Tailwind CSS 4, tRPC 11, Prisma with PostgreSQL on Supabase, NextAuth v5 with Google, Motion for animation.
+Next.js 15 (App Router), TypeScript, Tailwind CSS 4, tRPC 11, Prisma with PostgreSQL on Supabase, NextAuth v5 with Google, three.js for the crowd and the tower, Motion for the rest of the animation.
 
 ## Run it locally
 
@@ -74,12 +77,12 @@ Useful checks: `npm run typecheck`, `npx eslint src`, `npm test`, `npm run build
 
 ```
 src/
-  app/                 routes: /, /signin, /needs/new, /offers/new, /profile, /aid-gap
-    _components/       feed/, home/, post/, profile/, aid/, ui/
+  app/                 routes: /, /board, /plan, /signin, /needs/new, /offers/new, /profile
+    _components/       scene/ (3D), home/, feed/, post/, loan/, aid/, profile/, ui/
   server/
     api/routers/       need, offer, credit, aid
     gradbuddy.ts       GradBuddy Plan API client
-  lib/                 gap math, schemas, categories, helpers
+  lib/                 loan and gap math, schemas, categories, helpers
 prisma/schema.prisma   User, Need, Offer, CreditTransaction, AidPlan
 ```
 
@@ -94,10 +97,11 @@ prisma/schema.prisma   User, Need, Offer, CreditTransaction, AidPlan
 
 ## Tests
 
-`npm test` runs unit tests for the gap math, form parsing, urgency sorting, ledger totals, rate limiting and the credit transfer logic (escrow, refund, lock order, daily cap).
+`npm test` runs unit tests for the loan and gap math, form parsing, urgency sorting, ledger totals, rate limiting and the credit transfer logic (escrow, refund, lock order, daily cap).
 
 ## Known limits
 
 - The gap is computed by Ripple from savings, the bill and weekly living costs. GradBuddy supplies the repayment plan and cost estimates.
+- Store prices on Borrow less are rough estimates, and so are the days saved.
 - Google sign-in needs the production redirect URI `https://<your-domain>/api/auth/callback/google` registered in Google Cloud.
-- The demo account is shared, so two people using it at once see each other''s changes.
+- The demo account is shared, so two people using it at once see each other's changes.

@@ -19,6 +19,7 @@ import { Button } from "~/app/_components/ui/button";
 import { ErrorState, Loading } from "~/app/_components/ui/states";
 import { EXAMPLE_LOAN, EXAMPLE_STUDENT } from "~/lib/example-plan";
 import { formatMoney } from "~/lib/gap";
+import { OVER_BUDGET } from "~/lib/plan-figures";
 import { toLoan } from "~/lib/ripple";
 import { api, type RouterOutputs } from "~/trpc/react";
 
@@ -28,6 +29,7 @@ const EXAMPLE: PickedSchool = {
   loan: EXAMPLE_LOAN,
   label: `${EXAMPLE_STUDENT.major} at ${EXAMPLE_STUDENT.college}, family income ${formatMoney(EXAMPLE_STUDENT.familyIncome)}`,
   url: null,
+  overBudget: false,
 };
 
 function PlanDetails({ plan }: { plan: Plan }) {
@@ -61,7 +63,7 @@ function PlanDetails({ plan }: { plan: Plan }) {
 }
 
 function Source({ school }: { school: PickedSchool }) {
-  const { loan, label, url } = school;
+  const { loan, label, url, overBudget } = school;
   return (
     <>
       {school === EXAMPLE
@@ -69,7 +71,10 @@ function Source({ school }: { school: PickedSchool }) {
         : "This one comes from GradBuddy"}{" "}
       for {label}: {formatMoney(loan.totalBorrowed)} borrowed and{" "}
       {loan.repaymentMonths} payments of about{" "}
-      {formatMoney(loan.monthlyPayment)}. Estimates, not an offer.
+      {formatMoney(loan.monthlyPayment)}.
+      {overBudget &&
+        " That is the minimum over ten years, and GradBuddy says it is more than this major’s starting pay can comfortably cover."}{" "}
+      Estimates, not an offer.
       {url && (
         <>
           {" "}
@@ -163,6 +168,7 @@ export function PlanView({ userId }: { userId: string | null }) {
           loan,
           label: `${mine.major} at ${mine.collegeName}, family income ${formatMoney(mine.familyIncome)}`,
           url: mine.planUrl,
+          overBudget: mine.planKind === OVER_BUDGET,
         }
       : null;
   const school = own ?? picked ?? EXAMPLE;
@@ -184,12 +190,12 @@ export function PlanView({ userId }: { userId: string | null }) {
         <section className="border-line border-t py-16">
           <div className="wrap">
             <h2 className="display head-lg">
-              {mine.planTitle
+              {mine.totalBorrowed === 0
                 ? "You may not need a loan at all"
                 : "GradBuddy hasn’t sent your plan yet"}
             </h2>
             <p className="text-dim mt-4 max-w-xl text-lg">
-              {mine.planTitle
+              {mine.totalBorrowed === 0
                 ? "GradBuddy expects you to cover school without borrowing, so the tower above is an example."
                 : "The tower above is an example until it does. Your details are saved, so you can ask again."}
             </p>

@@ -1,6 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import { readFigures } from "~/lib/plan-figures";
+
 const BASE_URL = "https://plan.gradbuddy.io";
 const PARTNER = "ripple";
 const USER_AGENT =
@@ -47,6 +49,12 @@ const planSchema = z.object({
     total_borrowed: z.number().nullish(),
     repayment_months: z.number().nullish(),
     income_share_pct: z.number().nullish(),
+    borrowed: z
+      .object({
+        borrowed: z.number().nullish(),
+        borrowed_by_year: z.array(z.number()).nullish(),
+      })
+      .nullish(),
     breakdown: z
       .object({ borrowed_by_year: z.array(z.number()).nullish() })
       .nullish(),
@@ -57,6 +65,9 @@ const planSchema = z.object({
     title: z.string(),
     lead: z.string().nullish(),
     details: z.array(z.string()).nullish(),
+    gap: z
+      .object({ kind: z.string().nullish(), need: z.number().nullish() })
+      .nullish(),
   }),
   link: z.object({ url: z.string() }),
 });
@@ -196,11 +207,11 @@ async function fetchPlan(input: PlanRequest) {
 
   return {
     kind: plan.headline.kind,
-    monthlyPayment: plan.headline.monthly_payment ?? null,
-    totalBorrowed: plan.headline.total_borrowed ?? null,
-    repaymentMonths: plan.headline.repayment_months ?? null,
+    ...readFigures(plan.headline, plan.explanation.gap),
     incomeSharePct: plan.headline.income_share_pct ?? null,
-    firstYearLoans: plan.headline.breakdown?.borrowed_by_year?.[0] ?? null,
+    firstYearLoans:
+      (plan.headline.breakdown ?? plan.headline.borrowed)
+        ?.borrowed_by_year?.[0] ?? null,
     totalCost: plan.result?.total_cost ?? null,
     startingSalary: person?.starting_income ?? null,
     annualTuition: Math.round(tuition),

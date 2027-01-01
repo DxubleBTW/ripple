@@ -1,15 +1,15 @@
 import { type Loan } from "~/lib/ripple";
 
-// A GradBuddy response saved during development, used only until a visitor
+// A GradBuddy response saved on January 1, 2027, used only until a visitor
 // asks for their own school. The page names the school and income beside it.
 export const EXAMPLE_LOAN: Loan = {
-  monthlyPayment: 1237,
-  totalBorrowed: 46474,
-  repaymentMonths: 49,
+  monthlyPayment: 1277,
+  totalBorrowed: 68154,
+  repaymentMonths: 77,
 };
 
 export const EXAMPLE_STUDENT = {
   major: "Economics",
-  college: "the University of Minnesota",
-  familyIncome: 30000,
+  college: "the University of Texas at Austin",
+  familyIncome: 42000,
 };

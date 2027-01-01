@@ -1,67 +1,32 @@
-# Ripple demo script (2 minutes)
+# Ripple demo script (about 2 minutes)
 
-This is a script for a video you record yourself. No video exists yet. CosmoHacks asks for a 2 to 3 minute demo that states the division first, so the opening line names College+.
+A script for a video you record yourself. Check the Cosmo Hacks rules for the required length and for whether you must name your division first.
 
 ## Before you record
 
-1. Run the app (`npm run build && npm start`) or use the deployed URL.
-2. Open `/signin` and press **Try the demo as Maya**. Every demo sign-in reseeds the data below, so sign out and in again to re-record a take.
-3. Use a 1280 by 800 window. Keep the credit badge in the top bar visible.
-4. Optional: record one pass on a phone-sized window (390 px) for a cutaway.
+1. Run `npm run build && npm start`, or use the deployed site.
+2. Use a 1280 by 800 window. Keep the credit count in the top bar visible.
+3. Every **Try it as Maya** sign-in resets her data, so sign out and in again for a new take.
+4. Record one pass on a phone for a cutaway. The crowd answers taps there too.
 
-## Exact demo data (seeded by the demo sign-in)
-
-| Item | Value |
-| --- | --- |
-| Student | Maya Chen, 12 credits |
-| College and major | The University of Texas at Austin, Economics, TX |
-| Family income | $42,000 |
-| Aid lands | 35 days from today |
-| Upcoming bill | $900 |
-| Living costs | $120 per week |
-| Savings | $700 |
-| Resulting gap | about $800, opening the first week |
-| Open needs | Proofread a scholarship essay (6, due in 2 days), Calc II midterm review (8, 3 days), Organic Chemistry textbook (4, 4 days), Airport ride (5, 5 days), Intro Stats notes (3, 7 days) |
-| Waiting on Maya | "Help setting up R for my stats lab" (4 credits), claimed by Jordan |
-| Need to post live | "Help me practice my interview answers", 3 credits, category Other, needed in 4 days |
-
-The GradBuddy plan on the aid page is a live call to `plan.gradbuddy.io`, not stored text.
+Maya is a made-up economics student at UT Austin with 12 credits and a family income of $42,000. Her GradBuddy plan is a live call. On January 1, 2027 it returned $68,154 borrowed and 77 payments of about $1,277. Read the figures on screen if they have changed.
 
 ## Script
 
-| Time | On screen | Voiceover | Criterion |
-| --- | --- | --- | --- |
-| 0:00 | Close-up on a calendar page. Cut to the Ripple home hero. | "I'm presenting in the College+ division. Every student knows the gap: the bill is due in two weeks, and financial aid lands in five. Ripple helps you cross it." | Impact and theme fit |
-| 0:15 | `/signin`. Click **Try the demo as Maya**. The board loads. The navbar badge reads 12. Scroll the board slowly. | "This is Maya. She signs in with Google, or with this demo account so you can try it. The board holds needs and offers from her campus, and every post has a credit price." | Functionality |
-| 0:35 | Click **Post a need** in the nav. Fill in the title, pick Other, press the stepper to 3, choose a needed-by date, submit. The badge drops from 12 to 9. | "Maya posts a need for three credits. Those credits are held in escrow the moment she posts, so a helper can trust the offer. Her balance drops now, and she gets a full refund if she cancels." | Technical implementation |
-| 0:50 | Back on the board, press **I got you** on "Calc II midterm review". The button turns to a check. The navbar counter rolls from 9 up to 17. | "Now Maya helps someone else. One press on I got you claims the need. Her balance rolls up by eight. When a real student posts, they confirm that help happened and the credits release. Claim, confirm, and refund are all conditional database updates in one transaction, so two helpers can't both win." | Technical implementation and functionality |
-| 1:10 | Click **Aid gap**. The saved form is filled in. Point to the GradBuddy status line, then the $800 gap and the week chart. Scroll to the GradBuddy plan card and open the link. | "Here is the part that makes Ripple different. Maya enters when aid lands, what's due, and her weekly costs. GradBuddy's Plan API builds her plan for UT Austin and Economics: the loans, a monthly payment of about twelve hundred dollars, and a link to the exact plan. Ripple works out the weeks she runs short, with a bar for every week." | Creativity and theme fit |
-| 1:25 | Click **Estimate with GradBuddy**, then scroll to **What if you chose a different major?** and compare against another major from the list, for example Computer Science. | "GradBuddy also prices tuition, housing and aid for her school, so the estimate fills in her bill. And she can compare majors: same college, different payment and starting salary." | Technical implementation |
-| 1:35 | Go to **Board**. The aid gap banner is at the top. Hover each suggested need. Point to the line about credits and the new gap. | "On the board, the gap follows her. Ripple lists the needs that land before the gap opens, soonest first, and says: help with these three, earn eighteen credits, about a hundred and eighty dollars of help she won't have to buy, and the gap shrinks to six hundred and twenty. Credits don't pay a bill, and we say so. They cover help Maya would otherwise buy." | Creativity and impact |
-| 1:50 | Click **Profile**. Show the balance, earned, spent and held tiles, then the ledger. Switch to **Needs** and show **Confirm Jordan helped** on the R lab need. | "Her profile is the full ledger: every earn, spend, hold and refund. Jordan helped with her R lab, and she confirms it here." | Presentation |
-| 1:55 | Return to the hero. Hold on **Ask for help. Be the help.** | "Ripple turns the gap between a bill and your aid into a community. Ask for help. Be the help." | Presentation |
+| Time | On screen | Voiceover |
+| --- | --- | --- |
+| 0:00 | Home. Tap a few people and let the favor travel. | "I'm in the college division. This is Ripple. You help one classmate, and that favor keeps going across campus." |
+| 0:15 | Scroll through Priya, you and Sam. Stop on "Credits aren't money, on purpose". | "I help Priya move. I get five credits. I spend them on Sam, who never owed me anything. Credits aren't money. You can't buy them or cash them out, and Ripple is free." |
+| 0:35 | **Try it as Maya**. On the board, tap a red person. | "Every person in color is a real post. Red needs a hand. White is offering one." |
+| 0:45 | Open "Ride to the airport" and press **I got you**. The count goes from 12 to 17. | "I claim Priya's airport ride. Between real students, the credits move only after the person you helped confirms." |
+| 1:00 | **Ask**. Type a title and watch it appear over the person. Post it. | "Asking works the same way. My credits are held until help happens, and I get them back if I cancel." |
+| 1:15 | **Borrow less**. Let the tower settle, then pick two favors. | "Students borrow for things a classmate could lend them. GradBuddy plans Maya's loan, and each sheet here is one day of paying it back. Say someone lends her the textbook. If she also borrows that much less, those days come off." |
+| 1:35 | Scroll to the note. Press **Copy this note**. | "Ripple never touches her loan. It only counts if she asks for a smaller one, so we write the note to her aid office." |
+| 1:45 | Scroll to the weeks before aid lands, then compare with Computer Science. | "It also shows the weeks before aid arrives, who on the board could help, and what another major would change." |
+| 2:00 | Back to the crowd. | "One favor keeps going. That's Ripple." |
 
-## Click path
+## Say it accurately
 
-`/signin` → Try the demo as Maya → `/` (board) → `/needs/new` (post) → `/` (I got you on Calc II) → `/aid-gap` (status line, gap, plan card, Estimate, Compare) → `/` (gap banner) → `/profile` (Credits tab, then Needs tab, Confirm).
-
-## Shot list
-
-1. Calendar close-up, then hero (0:00).
-2. Sign-in page with the demo button (0:15).
-3. Board scroll with badge at 12 (0:20).
-4. Post form: stepper, date picker, submit, badge 12 to 9 (0:35).
-5. I got you press, check mark, badge roll 9 to 17 (0:50).
-6. Aid gap: status line, $800 gap, week bars (1:10).
-7. GradBuddy plan card, then the opened GradBuddy link in a new tab (1:15).
-8. Estimate button, compare table (1:25).
-9. Gap banner with the three needs (1:35).
-10. Profile tiles, ledger, Needs tab, Confirm (1:50).
-11. Hero hold with the closing line (1:55).
-
-## Notes for the recording
-
-- Numbers on screen follow today's date. Read the real figures from the screen if they differ from the script.
-- The gap amount is Ripple's own calculation (savings minus bill minus weekly costs). Say that GradBuddy supplies the repayment plan and cost estimates.
-- To show claim-then-confirm with a real second person, sign in with Google on a second browser. Demo personas confirm instantly so a single person can complete the flow.
-- Mention workshop attendance only if you attended live and submitted the form.
+- Ripple never charges anyone and never pays a loan. Credits have no dollar value.
+- GradBuddy supplies the loan plan and typical costs. Ripple works out the days saved and the weekly shortfall, and both are estimates.
+- Demo classmates confirm instantly so one person can record the whole flow.

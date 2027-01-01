@@ -6,6 +6,7 @@ import { Button } from "~/app/_components/ui/button";
 import { Field, fieldClass } from "~/app/_components/ui/field";
 import { FormError } from "~/app/_components/ui/states";
 import { formatMoney } from "~/lib/gap";
+import { OVER_BUDGET } from "~/lib/plan-figures";
 import { api, type RouterOutputs } from "~/trpc/react";
 
 type Plan = NonNullable<RouterOutputs["aid"]["get"]>;
@@ -100,6 +101,15 @@ export function MajorCompare({ plan }: { plan: Plan }) {
             </tbody>
           </table>
         )}
+        {compare.data &&
+          [compare.data.current, compare.data.other]
+            .filter((side) => side.kind === OVER_BUDGET)
+            .map((side) => (
+              <p key={side.major} className="text-dim mt-3">
+                {side.major}: this is the minimum payment, and GradBuddy says it
+                is more than starting pay can comfortably cover.
+              </p>
+            ))}
       </div>
     </div>
   );

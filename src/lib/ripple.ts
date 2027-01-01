@@ -10,7 +10,7 @@ export type Loan = {
   repaymentMonths: number;
 };
 
-type PlanFigures = {
+export type PlanFigures = {
   monthlyPayment: number | null;
   totalBorrowed: number | null;
   repaymentMonths: number | null;

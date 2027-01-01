@@ -107,6 +107,7 @@ export const aidRouter = createTRPCRouter({
         monthlyPayment: plan.monthlyPayment,
         totalBorrowed: plan.totalBorrowed,
         repaymentMonths: plan.repaymentMonths,
+        kind: plan.kind,
         url: plan.url,
       };
     }),
@@ -126,6 +127,7 @@ export const aidRouter = createTRPCRouter({
       ]);
       const pick = (plan: typeof current, major: string) => ({
         major,
+        kind: plan.kind,
         monthlyPayment: plan.monthlyPayment,
         totalBorrowed: plan.totalBorrowed,
         repaymentMonths: plan.repaymentMonths,
