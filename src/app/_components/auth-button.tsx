@@ -3,7 +3,7 @@ import Link from "next/link";
 import { signOut } from "~/server/auth";
 
 const className =
-  "flex h-10 items-center rounded-[1.2rem] px-4 font-semibold whitespace-nowrap transition-colors hover:text-yolk active:opacity-70";
+  "flex h-10 items-center rounded-lg px-3 md:px-4 font-semibold whitespace-nowrap transition-colors hover:text-crimson-lit active:opacity-70";
 
 export function AuthButton({ signedIn }: { signedIn: boolean }) {
   if (signedIn) {

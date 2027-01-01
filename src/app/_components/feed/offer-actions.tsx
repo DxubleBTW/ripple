@@ -42,7 +42,7 @@ export function CancelOfferButton({ id }: { id: string }) {
 
   return (
     <ActionButton
-      variant="line"
+      variant="quiet"
       label="Withdraw offer"
       doneLabel="Withdrawn"
       pending={cancel.isPending}

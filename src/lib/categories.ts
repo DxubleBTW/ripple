@@ -31,15 +31,3 @@ export type CategoryFilter = (typeof FILTERS)[number];
 
 export const categoryLabel = (value: string) =>
   CATEGORY_LABELS[value as Category] ?? "Other";
-
-// Each category is a different painted river stone.
-const CATEGORY_STONES: Record<Category, string> = {
-  tutoring: "var(--color-lily)",
-  ride: "var(--color-sky)",
-  textbook: "var(--color-clay)",
-  notes: "var(--color-yolk)",
-  other: "var(--color-pebble)",
-};
-
-export const categoryStone = (value: string) =>
-  CATEGORY_STONES[value as Category] ?? CATEGORY_STONES.other;

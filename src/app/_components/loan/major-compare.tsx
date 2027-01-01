@@ -28,8 +28,8 @@ export function MajorCompare({ plan }: { plan: Plan }) {
 
   return (
     <div>
-      <h2 className="display head-md">Thinking about another major?</h2>
-      <p className="mt-3">
+      <h2 className="display head-lg">Thinking about another major?</h2>
+      <p className="text-dim mt-3">
         Same school, different major. GradBuddy plans both loans.
       </p>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -85,7 +85,7 @@ export function MajorCompare({ plan }: { plan: Plan }) {
             </thead>
             <tbody>
               {ROWS.map((row) => (
-                <tr key={row.label} className="border-water/30 border-t-2">
+                <tr key={row.label} className="border-line border-t">
                   <th scope="row" className="py-3 font-normal">
                     {row.label}
                   </th>

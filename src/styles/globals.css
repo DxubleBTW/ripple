@@ -1,75 +1,70 @@
-/* Hallmark · custom · idea: "a favor is a stone, its rings reach your last loan payment" · vibe: "sunlit campus pond, painted river stones" · paper: duckweed green, lily pink, pale sky · accent: yolk · faces: Bagel Fat One, Onest */
-/* critique: type is cut out of a live leaf field; each screen is one flat pond color; stones carry the data (size is credits, color is category) */
 @import "tailwindcss";
 
+/* One palette on every page. Crimson is a favor or a button. Steel is only
+   ever an estimate about a student's loan. */
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  --color-water: #0b2522;
-  --color-water-lit: #1b4740;
-  --color-water-soft: #3d625a;
-  --color-weed: #a4c834;
-  --color-weed-pale: #d5e57a;
-  --color-lily: #ffb0ce;
-  --color-lily-pale: #ffd9e7;
-  --color-sky: #cfe4ec;
-  --color-sky-pale: #eaf4f7;
-  --color-yolk: #ffcb3d;
-  --color-clay: #ef7d48;
-  --color-pebble: #dfe2d2;
-  --color-foam: #f7fbf5;
-  --color-alarm: #9c1f3d;
+  --color-ink: #0d0f14;
+  --color-slate: #1c212c;
+  --color-slate-lit: #283040;
+  --color-line: #353d4f;
+  --color-edge: #6d7890;
+  --color-paper: #ede9e0;
+  --color-dim: #a9afbd;
+  --color-crimson: #e2495b;
+  --color-crimson-lit: #ee6474;
+  --color-on-crimson: #14060a;
+  --color-steel: #9db7d6;
+  --color-alarm: #ffa3ae;
 
-  --font-sans: var(--font-onest), ui-sans-serif, sans-serif;
-  --font-display: var(--font-bagel), var(--font-onest), sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, sans-serif;
 
-  --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --ease-spring: cubic-bezier(0.2, 1.3, 0.4, 1);
   --ease-glide: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --shadow-stone:
-    0 1px 1px rgb(11 37 34 / 0.18), 0 6px 10px -2px rgb(11 37 34 / 0.22),
-    0 22px 34px -12px rgb(11 37 34 / 0.38);
-  --shadow-float:
-    0 2px 4px rgb(11 37 34 / 0.16), 0 24px 60px -18px rgb(11 37 34 / 0.5);
+  --shadow-panel:
+    0 1px 0 rgb(237 233 224 / 0.06) inset, 0 24px 50px -20px rgb(3 4 8 / 0.9);
 }
 
 @utility wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: 78rem;
-  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  max-width: 80rem;
+  padding-inline: clamp(1.125rem, 4vw, 3.5rem);
 }
 
-/* Display type. One weight, set tight. */
 @utility display {
-  font-family: var(--font-display);
-  font-weight: 400;
+  font-stretch: 116%;
+  font-weight: 650;
   letter-spacing: -0.03em;
-  line-height: 0.95;
+  line-height: 1;
   text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;
 }
 
 @utility head-xl {
-  font-size: clamp(2.75rem, 8vw, 6.5rem);
+  font-size: clamp(2.25rem, 5.4vw, 4.75rem);
 }
 
 @utility head-lg {
-  font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+  font-size: clamp(1.875rem, 4vw, 3.25rem);
+  line-height: 1.04;
 }
 
 @utility head-md {
-  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
-  line-height: 1.05;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
 @layer base {
   html {
     overflow-x: clip;
+    color-scheme: dark;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
@@ -77,7 +72,7 @@
   body {
     overflow-x: clip;
     font-synthesis: none;
-    line-height: 1.6;
+    line-height: 1.5;
   }
 
   button,
@@ -88,56 +83,40 @@
   }
 
   ::selection {
-    background: var(--color-yolk);
-    color: var(--color-water);
+    background: var(--color-crimson);
+    color: var(--color-on-crimson);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-water);
+    outline: 3px solid var(--color-steel);
     outline-offset: 3px;
-    box-shadow: 0 0 0 3px var(--color-foam);
   }
 }
 
 @layer components {
-  /* Without WebGL or scripting the pond is a flat green field with dark type. */
-  .pond {
-    background: var(--color-weed);
-    color: var(--color-water);
-  }
-
-  .pond[data-live="true"] {
-    background: var(--color-water);
-    color: var(--color-foam);
-  }
-
-  .pond[data-live="true"] [data-clear="text"] {
-    color: transparent;
-  }
-
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    min-height: 3.25rem;
-    padding: 0.75rem 1.6rem;
-    border-radius: 1.7rem 1.5rem 1.8rem 1.55rem;
-    font-weight: 650;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 0.7rem;
+    border: 1px solid transparent;
+    font-weight: 600;
     line-height: 1.2;
     text-align: center;
     transition:
-      transform 0.35s var(--ease-spring),
-      background-color 0.2s,
-      color 0.2s;
+      transform 0.25s var(--ease-spring),
+      background-color 0.15s;
   }
 
   .btn:hover {
-    transform: translateY(-2px) rotate(-0.6deg);
+    transform: translateY(-2px);
   }
 
   .btn:active {
-    transform: translateY(1px) scale(0.97);
+    transform: scale(0.96);
   }
 
   .btn:disabled {
@@ -145,132 +124,71 @@
     opacity: 0.55;
   }
 
-  .btn-sun {
-    background: var(--color-yolk);
-    color: var(--color-water);
+  .btn-main {
+    background: var(--color-crimson);
+    color: var(--color-on-crimson);
   }
 
-  .btn-sun:hover {
-    background: var(--color-foam);
+  .btn-main:hover {
+    background: var(--color-crimson-lit);
   }
 
-  .btn-water {
-    background: var(--color-water);
-    color: var(--color-foam);
+  .btn-quiet {
+    background: var(--color-slate);
+    border-color: var(--color-edge);
   }
 
-  .btn-water:hover {
-    background: var(--color-water-lit);
-  }
-
-  .btn-line {
-    box-shadow: inset 0 0 0 2px currentColor;
-  }
-
-  .btn-line:hover {
-    background: color-mix(in oklab, currentColor 12%, transparent);
+  .btn-quiet:hover {
+    background: var(--color-slate-lit);
   }
 
   .link {
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
-    transition: text-underline-offset 0.25s var(--ease-glide);
+    transition: color 0.15s;
   }
 
   .link:hover {
-    text-underline-offset: 0.42em;
+    color: var(--color-crimson-lit);
   }
 
   .link:active {
     opacity: 0.7;
   }
 
-  /* River stone: light from the top left, mineral flecks, an uneven edge. */
-  .stone {
-    position: relative;
-    isolation: isolate;
-    background-color: var(--stone);
-    color: var(--color-water);
-    box-shadow:
-      var(--shadow-stone),
-      inset -10px -14px 26px rgb(11 37 34 / 0.16),
-      inset 8px 9px 18px rgb(255 255 255 / 0.42);
-  }
-
-  .stone::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background-image:
-      radial-gradient(
-        circle at 20% 30%,
-        rgb(11 37 34 / 0.34) 0 1px,
-        transparent 1.6px
-      ),
-      radial-gradient(
-        circle at 70% 62%,
-        rgb(11 37 34 / 0.26) 0 1.2px,
-        transparent 1.8px
-      ),
-      radial-gradient(
-        circle at 45% 82%,
-        rgb(255 255 255 / 0.7) 0 1.2px,
-        transparent 1.9px
-      ),
-      radial-gradient(
-        circle at 86% 18%,
-        rgb(255 255 255 / 0.6) 0 0.9px,
-        transparent 1.5px
-      );
-    background-size:
-      31px 37px,
-      43px 29px,
-      53px 47px,
-      37px 41px;
-  }
-
-  /* Offers carry a vein of quartz. */
-  .stone-vein::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(
-      var(--vein, 24deg),
-      transparent 77%,
-      rgb(255 255 255 / 0.85) 77.5% 82%,
-      transparent 82.5% 85%,
-      rgb(255 255 255 / 0.75) 85.4% 86.6%,
-      transparent 87%
-    );
+  .panel {
+    border-radius: 1.1rem;
+    background: var(--color-slate);
+    box-shadow: var(--shadow-panel);
   }
 
   .field {
     width: 100%;
-    min-height: 3.25rem;
-    padding: 0.7rem 1rem;
-    border-radius: 1rem;
-    background: var(--color-foam);
-    color: var(--color-water);
-    box-shadow: inset 0 0 0 2px rgb(11 37 34 / 0.55);
-    transition: box-shadow 0.2s;
+    min-height: 3rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.7rem;
+    border: 1px solid var(--color-edge);
+    background: var(--color-slate);
+    color: var(--color-paper);
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
   }
 
   .field::placeholder {
-    color: var(--color-water-soft);
+    color: var(--color-dim);
   }
 
   .field:hover {
-    box-shadow: inset 0 0 0 2px var(--color-water);
+    background: var(--color-slate-lit);
   }
 
   .field:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--color-water);
+    border-color: var(--color-steel);
+    outline-offset: 0;
+    outline-width: 2px;
   }
 
   .field:disabled {
@@ -278,10 +196,9 @@
   }
 
   .slider {
-    appearance: none;
     width: 100%;
     height: 2.75rem;
-    background: transparent;
+    accent-color: var(--color-crimson);
     cursor: grab;
   }
 
@@ -289,38 +206,64 @@
     cursor: grabbing;
   }
 
-  .slider::-webkit-slider-runnable-track {
-    height: 0.6rem;
-    border-radius: 1rem;
-    background: rgb(11 37 34 / 0.22);
+  .scene {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
   }
 
-  .slider::-moz-range-track {
-    height: 0.6rem;
-    border-radius: 1rem;
-    background: rgb(11 37 34 / 0.22);
+  .scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: var(--crowd-cursor, grab);
+    touch-action: pan-y;
+    transition: opacity 0.9s var(--ease-glide);
   }
 
-  .slider::-webkit-slider-thumb {
-    appearance: none;
-    width: 2.6rem;
-    height: 2.1rem;
-    margin-top: -0.75rem;
-    border-radius: 52% 48% 46% 54% / 56% 50% 50% 44%;
-    background: var(--color-water);
-    transition: transform 0.25s var(--ease-spring);
+  .scene-tags {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
   }
 
-  .slider::-moz-range-thumb {
-    width: 2.6rem;
-    height: 2.1rem;
-    border: 0;
-    border-radius: 52% 48% 46% 54% / 56% 50% 50% 44%;
-    background: var(--color-water);
+  .scene-tags b {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: min(19rem, 76vw);
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.6rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    z-index: 2;
+    overflow-wrap: break-word;
+    transition:
+      opacity 0.3s,
+      background-color 0.15s;
   }
 
-  .slider:hover::-webkit-slider-thumb {
-    transform: scale(1.1);
+  .scene-tags b[data-kind] {
+    padding: 0.2rem 0.5rem;
+    background: rgb(28 33 44 / 0.92);
+    color: var(--color-paper);
+    z-index: 0;
+    font-size: 0.875rem;
+  }
+
+  .scene-tags b[data-active="true"] {
+    z-index: 1;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .scene-tags b[data-dim="true"] {
+    opacity: 0;
   }
 
   .sheet {
@@ -328,25 +271,26 @@
     width: 100%;
     max-width: none;
     max-height: 88dvh;
-    border-radius: 2rem 2.2rem 0 0;
-    color: var(--color-water);
+    border-radius: 1.4rem 1.4rem 0 0;
+    background: var(--color-slate);
+    color: var(--color-paper);
     overflow-y: auto;
   }
 
   .sheet::backdrop {
-    background: rgb(11 37 34 / 0.45);
+    background: rgb(5 6 10 / 0.6);
   }
 
   .sheet[open] {
-    animation: sheet-up 0.45s var(--ease-glide);
+    animation: sheet-up 0.4s var(--ease-glide);
   }
 
   @media (min-width: 768px) {
     .sheet {
       margin: auto 1.5rem auto auto;
-      width: 29rem;
+      width: 28rem;
       max-height: calc(100dvh - 3rem);
-      border-radius: 2.4rem 2rem 2.6rem 2.1rem;
+      border-radius: 1.4rem;
     }
 
     .sheet[open] {
@@ -357,14 +301,14 @@
 
 @keyframes sheet-up {
   from {
-    transform: translateY(60%);
+    transform: translateY(50%);
     opacity: 0;
   }
 }
 
 @keyframes sheet-in {
   from {
-    transform: translateX(40%) rotate(3deg);
+    transform: translateX(30%);
     opacity: 0;
   }
 }

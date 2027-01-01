@@ -22,7 +22,7 @@ export function AidNote({ amount, collegeName }: AidNoteProps) {
   };
 
   return (
-    <div className="bg-foam rounded-[2rem_1.8rem_2.2rem_1.9rem] p-6 shadow-(--shadow-float) md:-rotate-1 md:p-9">
+    <div className="bg-paper text-ink rounded-2xl p-6 md:p-9">
       <p className="leading-relaxed whitespace-pre-line select-text md:text-lg">
         {note}
       </p>
@@ -40,7 +40,7 @@ export function AidNote({ amount, collegeName }: AidNoteProps) {
 
 export function ReturnRule() {
   return (
-    <p className="max-w-lg">
+    <p className="text-dim max-w-lg">
       Federal loans can be lowered before they pay out. Money returned within
       120 days of disbursement generally carries no interest or fees. Your
       school may set an earlier deadline, so check with its aid office or{" "}

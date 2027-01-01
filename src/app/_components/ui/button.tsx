@@ -2,12 +2,11 @@ import Link from "next/link";
 
 import { cn } from "~/lib/cn";
 
-export type ButtonVariant = "sun" | "water" | "line";
+export type ButtonVariant = "main" | "quiet";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  sun: "btn-sun",
-  water: "btn-water",
-  line: "btn-line",
+  main: "btn-main",
+  quiet: "btn-quiet",
 };
 
 type ButtonLinkProps = {
@@ -19,7 +18,7 @@ type ButtonLinkProps = {
 
 export function ButtonLink({
   href,
-  variant = "water",
+  variant = "main",
   className,
   children,
 }: ButtonLinkProps) {
@@ -35,7 +34,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export function Button({
-  variant = "water",
+  variant = "main",
   className,
   type = "button",
   ...props

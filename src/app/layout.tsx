@@ -1,16 +1,17 @@
 import "~/styles/globals.css";
 
 import { type Metadata, type Viewport } from "next";
-import { Bagel_Fat_One, Onest } from "next/font/google";
+import { Archivo } from "next/font/google";
 
+import { Footer } from "~/app/_components/footer";
 import { Navbar } from "~/app/_components/navbar";
 import { MotionProvider } from "~/app/_components/ui/motion-provider";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
-  title: "Ripple. One favor goes a long way",
+  title: "Ripple. One favor keeps going",
   description:
-    "Trade help with classmates instead of paying cash, and see how much sooner your student loans end.",
+    "A free way for classmates to trade help. Help someone, earn credits, and spend them on help from anyone else on campus.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
@@ -18,26 +19,24 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#a4c834",
+  themeColor: "#0d0f14",
 };
 
-const onest = Onest({ subsets: ["latin"], variable: "--font-onest" });
-
-const bagel = Bagel_Fat_One({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-bagel",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${onest.variable} ${bagel.variable}`}>
-      <body className="bg-sky text-water min-h-dvh font-sans antialiased">
+    <html lang="en" className={archivo.variable}>
+      <body className="bg-ink text-paper min-h-dvh font-sans antialiased">
         <a
           href="#main"
-          className="focus:bg-water focus:text-foam sr-only z-[60] rounded-2xl px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="focus:bg-paper focus:text-ink sr-only z-[60] rounded-lg px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Skip to content
         </a>
@@ -45,6 +44,7 @@ export default function RootLayout({
           <MotionProvider>
             <Navbar />
             {children}
+            <Footer />
           </MotionProvider>
         </TRPCReactProvider>
       </body>

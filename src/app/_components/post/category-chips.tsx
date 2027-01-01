@@ -5,12 +5,7 @@ import { useRef } from "react";
 
 import { nextIndex } from "~/app/_components/ui/roving";
 import { CheckIcon } from "~/app/_components/ui/icons";
-import {
-  CATEGORIES,
-  CATEGORY_LABELS,
-  categoryStone,
-  type Category,
-} from "~/lib/categories";
+import { CATEGORIES, CATEGORY_LABELS, type Category } from "~/lib/categories";
 import { cn } from "~/lib/cn";
 
 type CategoryChipsProps = {
@@ -52,17 +47,18 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
             whileTap={{ scale: 0.92 }}
             onClick={() => onChange(category)}
             onKeyDown={(event) => handleKey(event, index)}
-            style={{ background: categoryStone(category) }}
             className={cn(
-              "flex min-h-11 items-center gap-2 rounded-[1.4rem_1.2rem_1.5rem_1.25rem] px-4 font-semibold shadow-(--shadow-stone) transition-opacity",
-              !active && "opacity-75 hover:opacity-100",
+              "flex min-h-11 items-center gap-2 rounded-lg border px-4 font-semibold transition-colors",
+              active
+                ? "border-paper bg-paper text-ink"
+                : "border-edge bg-slate hover:bg-slate-lit",
             )}
           >
             <span
               aria-hidden
               className={cn(
                 "flex size-5 items-center justify-center rounded-full border-2 border-current",
-                active && "bg-water text-foam border-water",
+                active && "bg-ink text-paper border-ink",
               )}
             >
               {active && <CheckIcon className="size-3" />}

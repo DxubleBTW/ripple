@@ -21,7 +21,7 @@ export function ProfileHeader({
     <header className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end">
       <h1 className="display head-xl">{name}</h1>
       <div>
-        <p className="display text-6xl md:text-8xl">
+        <p className="display text-crimson text-6xl md:text-8xl">
           {balance === undefined ? "…" : <CountUp value={balance} />}
         </p>
         <p className="mt-2 text-lg">

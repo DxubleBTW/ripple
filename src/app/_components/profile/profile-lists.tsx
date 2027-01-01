@@ -6,7 +6,7 @@ import {
   ReleaseNeedButton,
 } from "~/app/_components/feed/need-actions";
 import { CancelOfferButton } from "~/app/_components/feed/offer-actions";
-import { StoneRow } from "~/app/_components/profile/stone-row";
+import { HistoryRow } from "~/app/_components/profile/history-row";
 import { EmptyState } from "~/app/_components/ui/states";
 import { timeAgo } from "~/lib/time";
 import { type RouterOutputs } from "~/trpc/react";
@@ -17,7 +17,7 @@ type Offers = RouterOutputs["offer"]["getMine"];
 type Transactions = RouterOutputs["credit"]["getTransactions"];
 
 const List = ({ children }: { children: React.ReactNode }) => (
-  <ul className="divide-water/25 divide-y-2">{children}</ul>
+  <ul className="divide-line border-line divide-y border-y">{children}</ul>
 );
 
 const firstName = (name: string | null | undefined) =>
@@ -66,10 +66,8 @@ export function NeedList({ needs, userId }: { needs: Needs; userId: string }) {
   return (
     <List>
       {needs.map((need) => (
-        <StoneRow
+        <HistoryRow
           key={need.id}
-          seed={need.id}
-          category={need.category}
           title={need.title}
           meta={`${need.createdById === userId ? "You asked" : "You are helping"} ${timeAgo(need.createdAt)}. ${needBadge(need, userId)}.`}
           amount={`${need.credits}`}
@@ -102,10 +100,8 @@ export function OfferList({
   return (
     <List>
       {offers.map((offer) => (
-        <StoneRow
+        <HistoryRow
           key={offer.id}
-          seed={offer.id}
-          category={offer.category}
           title={offer.title}
           meta={`${offer.createdById === userId ? "You offered this" : "You claimed this"} ${timeAgo(offer.createdAt)}. ${offer.cancelled ? "Withdrawn" : offer.claimed ? "Claimed" : "Open"}.`}
           amount={`${offer.credits}`}
@@ -139,10 +135,8 @@ export function TransactionList({
   return (
     <List>
       {transactions.map((tx) => (
-        <StoneRow
+        <HistoryRow
           key={tx.id}
-          seed={tx.id}
-          category={tx.amount > 0 ? "notes" : "other"}
           title={tx.reason}
           meta={timeAgo(tx.createdAt)}
           amount={`${tx.amount > 0 ? "+" : ""}${tx.amount}`}

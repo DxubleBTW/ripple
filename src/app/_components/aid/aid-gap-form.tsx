@@ -120,7 +120,7 @@ export function AidGapForm({ initial, onSaved }: AidGapFormProps) {
         <legend className="display head-md mb-4">Until aid lands</legend>
         <div>
           <Button
-            variant="line"
+            variant="quiet"
             disabled={!canEstimate || estimate.isPending}
             onClick={runEstimate}
           >

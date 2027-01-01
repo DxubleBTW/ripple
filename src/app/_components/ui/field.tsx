@@ -12,7 +12,7 @@ type FieldProps = {
 const Label = ({ label, hint }: { label: string; hint?: string }) => (
   <>
     <span className="font-semibold">{label}</span>
-    {hint && <span className="text-sm">{hint}</span>}
+    {hint && <span className="text-dim text-sm">{hint}</span>}
   </>
 );
 

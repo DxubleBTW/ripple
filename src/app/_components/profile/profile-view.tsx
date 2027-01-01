@@ -68,7 +68,7 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
               onRetry={() => void active.refetch()}
             />
           ) : active.isPending ? (
-            <Loading label="Counting stones" />
+            <Loading label="Loading your history" />
           ) : tab === "credits" && transactions.data ? (
             <TransactionList transactions={transactions.data} />
           ) : tab === "needs" && needs.data ? (

@@ -10,7 +10,7 @@ import { cn } from "~/lib/cn";
 const LINKS = [
   { href: "/board", label: "Board" },
   { href: "/needs/new", label: "Ask" },
-  { href: "/plan", label: "Loan" },
+  { href: "/plan", label: "Borrow less" },
   { href: "/profile", label: "You" },
 ];
 
@@ -28,14 +28,14 @@ export function NavLinks({ className }: { className?: string }) {
               href={link.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative isolate flex min-h-11 items-center justify-center px-4 font-semibold transition-colors active:opacity-70 md:min-h-10",
-                active ? "text-water" : "hover:text-yolk",
+                "relative isolate flex min-h-12 items-center justify-center px-2 text-center text-[0.9375rem] leading-tight font-semibold whitespace-nowrap transition-colors active:opacity-70 md:min-h-10 md:px-4 md:text-base",
+                active ? "text-ink" : "hover:text-crimson-lit",
               )}
             >
               {active && (
                 <motion.span
                   layoutId={`nav-${id}`}
-                  className="bg-yolk absolute inset-0 -z-10 rounded-[1.3rem_1.15rem_1.4rem_1.2rem]"
+                  className="bg-paper absolute inset-0 -z-10 rounded-lg"
                   transition={{ type: "spring", stiffness: 420, damping: 30 }}
                 />
               )}

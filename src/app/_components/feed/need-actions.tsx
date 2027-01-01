@@ -15,7 +15,7 @@ export function ClaimNeedButton({
   const claim = api.need.claim.useMutation({
     onSuccess: (data) => {
       if (!data.settled) return refresh.all();
-      // Leave the stone in place long enough to watch it sink.
+      // Leave the post up long enough to watch the credits move.
       refresh.afterDelay(onDone ? 2600 : 1400);
       onDone?.();
     },
@@ -73,7 +73,7 @@ export function ReleaseNeedButton({ id }: IdProps) {
 
   return (
     <ActionButton
-      variant="line"
+      variant="quiet"
       label="Step back"
       doneLabel="Released"
       pending={release.isPending}
@@ -93,7 +93,7 @@ export function CancelNeedButton({ id }: IdProps) {
 
   return (
     <ActionButton
-      variant="line"
+      variant="quiet"
       label="Cancel and refund"
       doneLabel="Refunded"
       pending={cancel.isPending}
