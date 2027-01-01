@@ -9,18 +9,18 @@ import { cn } from "~/lib/cn";
 type Option<T extends string> = { id: T; label: string };
 
 const shell =
-  "flex max-w-full gap-1 overflow-x-auto p-1 [scrollbar-width:none] rounded-xl border border-line bg-slate w-fit";
+  "flex max-w-full gap-1 overflow-x-auto p-1 [scrollbar-width:none] rounded-full bg-white w-fit";
 
 const item = (active: boolean) =>
   cn(
-    "relative isolate flex min-h-11 shrink-0 items-center px-4 font-semibold transition-colors active:opacity-70",
-    active ? "text-ink" : "text-dim hover:text-paper",
+    "relative isolate flex min-h-11 shrink-0 items-center px-4 font-bold transition-colors active:opacity-70",
+    active ? "text-white" : "hover:text-crimson",
   );
 
 const Marker = ({ id }: { id: string }) => (
   <motion.span
     layoutId={id}
-    className="bg-paper absolute inset-0 -z-10 rounded-lg"
+    className="bg-crimson absolute inset-0 -z-10 rounded-full"
     transition={{ type: "spring", stiffness: 420, damping: 30 }}
   />
 );

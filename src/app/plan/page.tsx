@@ -8,7 +8,10 @@ export default async function PlanPage() {
 
   return (
     <main id="main">
-      <PlanView userId={session?.user?.id ?? null} />
+      <PlanView
+        userId={session?.user?.id ?? null}
+        name={session?.user?.name ?? "Maya Chen"}
+      />
     </main>
   );
 }

@@ -48,17 +48,17 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
             onClick={() => onChange(category)}
             onKeyDown={(event) => handleKey(event, index)}
             className={cn(
-              "flex min-h-11 items-center gap-2 rounded-lg border px-4 font-semibold transition-colors",
+              "flex min-h-11 items-center gap-2 rounded-full border-2 px-4 font-bold transition-colors",
               active
-                ? "border-paper bg-paper text-ink"
-                : "border-edge bg-slate hover:bg-slate-lit",
+                ? "border-crimson bg-crimson text-white"
+                : "border-edge hover:bg-blush bg-white",
             )}
           >
             <span
               aria-hidden
               className={cn(
                 "flex size-5 items-center justify-center rounded-full border-2 border-current",
-                active && "bg-ink text-paper border-ink",
+                active && "text-crimson border-white bg-white",
               )}
             >
               {active && <CheckIcon className="size-3" />}

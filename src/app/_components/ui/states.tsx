@@ -48,7 +48,7 @@ export function FormError({ children }: { children?: string }) {
   return (
     <p
       role="alert"
-      className="border-alarm/50 bg-slate text-alarm rounded-lg border px-4 py-3 font-semibold"
+      className="border-crimson text-deep rounded-2xl border-2 bg-white px-4 py-3 font-semibold"
     >
       {children}
     </p>

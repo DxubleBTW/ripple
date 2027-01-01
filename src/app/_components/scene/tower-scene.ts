@@ -1,20 +1,19 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
+import { Kit } from "~/app/_components/scene/people";
 import {
   type Actor,
-  CRIMSON,
   ease,
-  INK,
   makeScene,
-  material,
-  PAPER,
   prefersStill,
-  rand,
-  STEEL,
 } from "~/app/_components/scene/stage";
+import { type Look, seeded, TONE } from "~/lib/looks";
 
-export type TowerProps = { days: number; total: number };
+export type TowerProps = { days: number; total: number; look: Look };
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const paper = () => new T.MeshStandardMaterial({ roughness: 0.7 });
 
 const SHOWN = 420;
 const GAP = 0.1;
@@ -22,28 +21,17 @@ const BAND = 30;
 
 type Hit = { at: number; from: number; power: number };
 
-/** One sheet per day of a loan, last day on top. Fewer days, shorter tower. */
+/** You, standing on every day of a loan. Fewer days, and you come down. */
 export function createTower(): Actor<TowerProps> {
-  const { scene, camera, sun, rim } = makeScene(0.45);
+  const { scene, camera, sun, floor } = makeScene(10);
   const still = prefersStill();
-  const fog = new T.Fog(INK, 9, 24);
+  floor.visible = false;
+  const fog = new T.Fog(0xfaf1eb, 9, 24);
   scene.fog = fog;
-  sun.position.set(-5, 9, 7);
-  Object.assign(sun.shadow.camera, {
-    left: -6,
-    right: 6,
-    top: 7,
-    bottom: -14,
-    far: 40,
-  });
-  rim.position.set(7, 2, -6);
+  const kit = new Kit(scene, 24);
 
   const shape = new RoundedBoxGeometry(3, 0.085, 3, 2, 0.035);
-  const sheets = new T.InstancedMesh(
-    shape,
-    material(0xffffff, { roughness: 0.55 }),
-    SHOWN,
-  );
+  const sheets = new T.InstancedMesh(shape, paper(), SHOWN);
   sheets.castShadow = sheets.receiveShadow = true;
   sheets.frustumCulled = false;
   scene.add(sheets);
@@ -58,21 +46,25 @@ export function createTower(): Actor<TowerProps> {
     new T.BufferGeometry().setFromPoints(
       corners.map(([x, z]) => new T.Vector3(x, 0.06, z)),
     ),
-    new T.LineBasicMaterial({ color: STEEL, transparent: true, opacity: 0 }),
+    new T.LineBasicMaterial({
+      color: TONE.crimson,
+      transparent: true,
+      opacity: 0,
+    }),
   );
   scene.add(outline);
 
   const loose = Array.from({ length: 70 }, () => {
-    const mesh = new T.Mesh(shape, material(PAPER, { roughness: 0.55 }));
+    const mesh = new T.Mesh(shape, paper());
     mesh.castShadow = true;
     mesh.visible = false;
     scene.add(mesh);
     return { mesh, vel: new T.Vector3(), spin: new T.Vector3(), life: 0 };
   });
 
-  const last = new T.Color(CRIMSON);
-  const dark = new T.Color(0x747d8f);
-  const pale = new T.Color(0xb9b5ac);
+  const last = new T.Color(TONE.crimson);
+  const dark = new T.Color(TONE.pink);
+  const pale = new T.Color(TONE.white);
   const colorOf = (day: number, top: boolean) =>
     top ? last : Math.floor(day / BAND) % 2 ? pale : dark;
 
@@ -93,6 +85,7 @@ export function createTower(): Actor<TowerProps> {
   let top = 0;
   let clock = 0;
   let distance = 11.5;
+  let look: Look | null = null;
   const yOf = (day: number) => -day * GAP;
 
   const angle = (day: number) => {
@@ -128,6 +121,11 @@ export function createTower(): Actor<TowerProps> {
     scene,
     camera,
     set(props) {
+      if (props.look !== look) {
+        look = props.look;
+        kit.clear();
+        kit.person(look, 0, 0, seeded(5), 1.15);
+      }
       total = Math.max(1, Math.round(props.total));
       const wanted = Math.min(total - 1, Math.round(props.days));
       if (wanted === goal) return;
@@ -135,6 +133,8 @@ export function createTower(): Actor<TowerProps> {
       goal = wanted;
       wait = 0;
       if (still) gone = goal;
+      const rider = kit.people[0];
+      if (rider) rider.cheer = 1.6;
       hits.push({
         at: clock,
         from: gone,
@@ -143,10 +143,10 @@ export function createTower(): Actor<TowerProps> {
     },
     frame(width, height) {
       const wide = width > height * 0.95;
-      distance = wide ? 12 : 13.5;
+      distance = wide ? 12.5 : 14;
       fog.near = distance - 1.5;
       fog.far = distance + 12;
-      return [0, wide ? 0 : -0.06];
+      return [0, wide ? -0.02 : -0.02];
     },
     drag(dx) {
       turning = dx * 0.25;
@@ -182,11 +182,20 @@ export function createTower(): Actor<TowerProps> {
       top += (yOf(gone) - top) * ease(3.2, dt);
       outline.rotation.y = turn;
       outline.material.opacity = gone ? 0.85 : 0;
-      camera.position.set(0, top + distance * 0.46, distance * 0.89);
-      camera.lookAt(0, top - 1.9, 0);
-      sun.position.y = top + 9;
+      camera.position.set(0, top + distance * 0.42, distance * 0.91);
+      camera.lookAt(0, top - 0.9, 0);
+      sun.position.set(-7, top + 16, 10);
       sun.target.position.set(0, top - 2, 0);
-      rim.position.y = top + 3;
+      const rider = kit.people[0];
+      if (rider) {
+        // The sheets go first, then the person drops onto what is left.
+        const drop = rider.y - yOf(gone) - 0.05;
+        rider.y -= still ? drop : Math.min(drop, drop * ease(9, dt) + dt * 0.3);
+        rider.held = !still && drop > 0.5;
+        rider.yaw = still ? 0 : Math.sin(time * 0.4) * 0.3;
+        kit.draw(rider, dt, time, still);
+        kit.flush();
+      }
 
       sheets.count = Math.min(SHOWN, total - gone);
       for (let k = 0; k < sheets.count; k += 1) {

@@ -36,7 +36,7 @@ export function ActionButton({
             initial={{ scale: 0.6, rotate: -6, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 400, damping: 16 }}
-            className="btn bg-paper text-ink"
+            className="btn bg-ink text-white"
           >
             <CheckIcon /> {doneLabel}
           </motion.span>
@@ -56,7 +56,7 @@ export function ActionButton({
       {error && (
         <p
           role="alert"
-          className="border-alarm/50 text-alarm mt-3 max-w-sm rounded-lg border px-4 py-2.5 font-semibold"
+          className="text-deep mt-3 max-w-sm rounded-2xl bg-white px-4 py-2.5 font-semibold"
         >
           {error}
         </p>

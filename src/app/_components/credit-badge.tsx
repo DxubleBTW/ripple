@@ -7,7 +7,7 @@ export function CreditBadge() {
   const { data, isPending, isError } = api.credit.getBalance.useQuery();
 
   return (
-    <span className="text-paper bg-slate-lit flex h-10 items-center gap-1.5 rounded-lg px-3.5 font-semibold whitespace-nowrap tabular-nums">
+    <span className="bg-blush flex h-10 items-center gap-1.5 rounded-full px-3.5 font-bold whitespace-nowrap tabular-nums">
       {isPending || isError ? (
         <span>{isError ? "?" : "…"}</span>
       ) : (

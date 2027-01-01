@@ -11,5 +11,5 @@ export default async function NewOfferPage() {
   const session = await auth();
   if (!session?.user) redirect("/signin?callbackUrl=/offers/new");
 
-  return <PostScreen kind="offer" />;
+  return <PostScreen kind="offer" name={session.user.name ?? "You"} />;
 }

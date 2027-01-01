@@ -15,7 +15,7 @@ export function HistoryRow({
 }: HistoryRowProps) {
   return (
     <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-4 py-5 md:grid-cols-[5rem_minmax(0,1fr)_auto] md:gap-x-8">
-      <span className="display text-3xl tabular-nums md:text-4xl">
+      <span className="display text-crimson text-3xl tabular-nums md:text-4xl">
         {amount}
       </span>
       <div className="min-w-0">

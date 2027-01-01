@@ -2,47 +2,68 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { PostCard } from "~/app/_components/feed/post-card";
 import { PostLink } from "~/app/_components/feed/post-row";
 import { useFeed } from "~/app/_components/feed/use-feed";
-import type { CrowdProps } from "~/app/_components/scene/crowd-scene";
-import { Crowd } from "~/app/_components/scene/scenes";
-import { Button, ButtonLink } from "~/app/_components/ui/button";
+import type {
+  CampusProps,
+  PlaceId,
+} from "~/app/_components/scene/campus-scene";
+import { Campus } from "~/app/_components/scene/scenes";
+import { ButtonLink } from "~/app/_components/ui/button";
+import { CloseIcon, MinusIcon, PlusIcon } from "~/app/_components/ui/icons";
 import { cn } from "~/lib/cn";
-import { itemKey, sortItems } from "~/lib/feed";
+import { itemKey, sortItems, type FeedItem } from "~/lib/feed";
+import { toMark } from "~/lib/marks";
 
-const STEPS = [
+const PLACES: { id: PlaceId; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "library", label: "Library" },
+  { id: "dorms", label: "Dorms" },
+  { id: "lot", label: "Parking lot" },
+  { id: "cafe", label: "Café" },
+];
+
+const STEPS: { place: PlaceId; title: string; body: string }[] = [
   {
-    title: "You help Priya move",
-    body: "She put 5 credits on it. They’re held until the boxes are upstairs, so you know they’re waiting for you.",
+    place: "lot",
+    title: "Give someone a ride",
+    body: "You get their credits.",
   },
   {
-    title: "Her credits are yours",
-    body: "Priya says it’s done and the 5 credits move to you. No cash changes hands.",
+    place: "library",
+    title: "Get help from someone else",
+    body: "Spend them on anyone. Nobody has to pay you back.",
   },
   {
-    title: "Spend them on anyone",
-    body: "Sam has a car and you have a flight. Sam never owed you anything, and that’s the point.",
+    place: "cafe",
+    title: "They pass it on",
+    body: "One favor keeps the whole campus moving.",
   },
 ];
 
-function BoardPeek() {
-  const feed = useFeed();
-  const items = sortItems(feed.items, "urgent").slice(0, 4);
-  if (items.length === 0) return null;
+const FACTS = [
+  ["You can’t buy credits", "Everyone starts with 5."],
+  ["You can’t cash them out", "They only turn into help."],
+  ["Nobody takes a cut", "Give 5, they get 5."],
+] as const;
 
+const round =
+  "border-ink hover:bg-blush flex size-11 items-center justify-center rounded-full border-2 bg-white transition-transform duration-200 ease-(--ease-spring) hover:scale-105 active:scale-90";
+
+function BoardPeek({ items }: { items: FeedItem[] }) {
+  if (items.length === 0) return null;
   return (
     <section className="wrap py-20 md:py-28">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h2 className="display head-lg max-w-xl">
-          These classmates are waiting on a yes
-        </h2>
+        <h2 className="display head-lg">Waiting on a yes</h2>
         <ButtonLink href="/board" variant="quiet">
-          See the whole board
+          See everyone
         </ButtonLink>
       </div>
-      <ul className="divide-line mt-8 divide-y">
-        {items.map((item) => (
-          <li key={itemKey(item)} className="py-1">
+      <ul className="mt-8 grid gap-3 lg:grid-cols-2">
+        {items.slice(0, 4).map((item) => (
+          <li key={itemKey(item)}>
             <PostLink item={item} />
           </li>
         ))}
@@ -51,113 +72,187 @@ function BoardPeek() {
   );
 }
 
-const FACTS = [
-  ["You can’t buy credits", "You start with 5. Helping is how you get more."],
-  ["You can’t cash them out", "They only turn into help from a classmate."],
-  ["Nobody takes a cut", "Give 5 credits and your helper gets 5 credits."],
-] as const;
-
-export function Landing({ signedIn }: { signedIn: boolean }) {
+export function Landing({ userId }: { userId: string | null }) {
   const story = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
-  const [pass, setPass] = useState(0);
-  const [people, setPeople] = useState(0);
+  const [place, setPlace] = useState<CampusProps["place"]>({ id: "all" });
+  const [zoom, setZoom] = useState<CampusProps["zoom"]>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const feed = useFeed();
+  const items = useMemo(() => sortItems(feed.items, "urgent"), [feed.items]);
+  const marks = useMemo(() => items.map(toMark), [items]);
 
   useEffect(() => {
+    let last = 0;
     const read = () => {
       const node = story.current;
       if (!node) return;
       const room = node.offsetHeight - window.innerHeight;
       const along = -node.getBoundingClientRect().top / Math.max(1, room);
-      setStep(Math.round(Math.min(1, Math.max(0, along)) * STEPS.length));
+      const next = Math.round(Math.min(1, Math.max(0, along)) * STEPS.length);
+      if (next === last) return;
+      last = next;
+      setStep(next);
+      setActive(null);
+      setPlace({ id: STEPS[next - 1]?.place ?? "all" });
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
     return () => window.removeEventListener("scroll", read);
   }, []);
 
-  const scene = useMemo<CrowdProps>(
-    () => ({ mode: "home", step, pass, onCount: setPeople }),
-    [step, pass],
+  const scene = useMemo<CampusProps>(
+    () => ({ marks, active, place, zoom, onPick: setActive }),
+    [marks, active, place, zoom],
   );
-
-  const block = (shown: boolean) =>
-    cn(
-      "pointer-events-none absolute inset-x-[clamp(1.125rem,4vw,3.5rem)] top-20 transition-[opacity,transform] duration-500 ease-(--ease-glide) md:top-1/2 md:max-w-[min(30rem,40vw)] md:-translate-y-[46%]",
-      !shown && "opacity-0",
-    );
+  const open = items.find((item) => itemKey(item) === active);
+  const atRest = step === 0 && !open;
+  const fade = "transition-opacity duration-500 ease-(--ease-glide)";
 
   return (
     <main id="main">
-      <section ref={story} className="relative h-[420svh]">
-        <div className="sticky top-0 h-svh min-h-[35rem] overflow-clip">
-          <Crowd scene={scene} />
-          <div className="from-ink pointer-events-none absolute inset-0 bg-linear-to-b from-38% to-transparent to-60% md:bg-linear-to-r md:from-30% md:to-62%" />
-          <div className="relative mx-auto h-full max-w-[90rem]">
-            <div className={block(step === 0)} inert={step !== 0}>
-              <h1 className="display head-xl">One favor keeps going</h1>
-              <p className="text-dim mt-3 max-w-[38ch] md:mt-5 md:text-lg">
-                Help a classmate and you earn credits. Spend them on help from
-                anyone else on campus. It&rsquo;s free, and no money changes
-                hands.
-              </p>
-              <div className="pointer-events-auto mt-4 flex flex-wrap gap-2.5 md:mt-7">
-                <ButtonLink href={signedIn ? "/board" : "/signin"}>
-                  {signedIn ? "Open the board" : "Try it as Maya"}
-                </ButtonLink>
-                <Button
-                  variant="quiet"
-                  onClick={() => setPass((value) => value + 1)}
-                >
-                  Pass a favor on
-                </Button>
-              </div>
-              <p className="mt-4 flex flex-wrap items-baseline gap-x-3 md:mt-7">
-                {people === 0 ? (
-                  <span className="text-3xl md:text-5xl">
-                    <span className="text-base">Tap anyone to start</span>
-                  </span>
-                ) : (
-                  <>
-                    <span className="display text-3xl tabular-nums md:text-5xl">
-                      {people === 1 ? "1 person" : `${people} people`}
-                    </span>
-                    <span>helped from one favor</span>
-                  </>
-                )}
-              </p>
-            </div>
-            {STEPS.map((item, index) => (
-              <div key={item.title} className={block(step === index + 1)}>
-                <h2 className="display head-xl">{item.title}</h2>
-                <p className="text-dim mt-3 max-w-[38ch] text-lg md:mt-5">
-                  {item.body}
-                </p>
-              </div>
-            ))}
+      <section ref={story} className="relative h-[380svh]">
+        <div className="sticky top-0 h-svh min-h-[36rem] overflow-clip">
+          <div
+            className={cn(
+              "wrap absolute inset-x-0 top-20 text-center md:top-24",
+              fade,
+              (!atRest || place.id !== "all") && "opacity-0",
+            )}
+          >
+            <h1 className="display text-crimson text-[clamp(3.1rem,7.6vw,8.25rem)] leading-[0.88]">
+              One favor keeps going
+            </h1>
           </div>
+
+          <Campus scene={scene} />
+
+          <div
+            inert={!atRest}
+            className={cn(
+              "wrap pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] flex flex-col gap-3 md:bottom-8 md:flex-row md:items-end md:justify-between",
+              fade,
+              !atRest && "opacity-0",
+            )}
+          >
+            <div
+              className={cn(
+                "pointer-events-auto rounded-[1.75rem] bg-white p-4 shadow-(--shadow-panel) md:max-w-sm md:p-6",
+                place.id !== "all" && "max-md:hidden",
+              )}
+            >
+              <p className="text-base leading-snug font-semibold md:text-xl">
+                Help a classmate, earn credits, get help back. Free, and credits
+                aren&rsquo;t money.
+              </p>
+              <ButtonLink
+                href={userId ? "/board" : "/signin"}
+                className="mt-3 w-full md:mt-4"
+              >
+                {userId ? "See who needs you" : "Try it as Maya"}
+              </ButtonLink>
+            </div>
+            <div className="pointer-events-auto order-first flex max-w-full items-center gap-1.5 max-md:-mx-1 max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:px-1 md:order-none">
+              {PLACES.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={place.id === id}
+                  onClick={() => setPlace({ id })}
+                  className={cn(
+                    "min-h-11 shrink-0 rounded-full px-4 font-bold whitespace-nowrap transition-[background-color,transform] duration-200 active:scale-95",
+                    place.id === id
+                      ? "bg-crimson text-white"
+                      : "hover:bg-blush bg-white",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+              <span className="ml-2 hidden gap-1.5 md:flex">
+                <button
+                  type="button"
+                  aria-label="Zoom in"
+                  onClick={() => setZoom({ by: 0.72 })}
+                  className={round}
+                >
+                  <PlusIcon />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Zoom out"
+                  onClick={() => setZoom({ by: 1.4 })}
+                  className={round}
+                >
+                  <MinusIcon />
+                </button>
+              </span>
+            </div>
+          </div>
+
+          {open && step === 0 && (
+            <div className="wrap pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] flex justify-end md:inset-y-0 md:bottom-0 md:items-center">
+              <PostCard
+                key={active}
+                item={open}
+                currentUserId={userId}
+                onDone={() => window.setTimeout(() => setActive(null), 2400)}
+                className="rise pointer-events-auto max-h-[52svh] w-full overflow-y-auto md:max-w-md"
+                corner={
+                  <button
+                    type="button"
+                    aria-label="Close"
+                    onClick={() => setActive(null)}
+                    className="hover:bg-deep -mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-90"
+                  >
+                    <CloseIcon />
+                  </button>
+                }
+              />
+            </div>
+          )}
+
+          {STEPS.map((item, index) => {
+            const shown = step === index + 1;
+            return (
+              <div
+                key={item.title}
+                inert={!shown}
+                className={cn(
+                  "wrap pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10",
+                  fade,
+                  !shown && "opacity-0",
+                )}
+              >
+                <div className="red rounded-[2rem] p-6 md:max-w-xl md:p-9">
+                  <h2 className="display head-xl">{item.title}</h2>
+                  <p className="mt-3 text-lg leading-snug font-semibold md:text-2xl">
+                    {item.body}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      <section className="border-line border-t py-20 md:py-28">
+      <section className="red py-20 md:py-28">
         <div className="wrap">
-          <h2 className="display head-lg max-w-2xl">
-            Credits aren&rsquo;t money, on purpose
+          <h2 className="display text-[clamp(3rem,10vw,9rem)] leading-[0.88]">
+            Credits aren&rsquo;t money
           </h2>
-          <dl className="mt-10 grid gap-8 md:grid-cols-3 md:gap-12">
+          <dl className="mt-10 grid gap-7 md:mt-16 md:grid-cols-3 md:gap-12">
             {FACTS.map(([title, body]) => (
               <div key={title}>
                 <dt className="display head-md">{title}</dt>
-                <dd className="text-dim mt-2 max-w-[34ch]">{body}</dd>
+                <dd className="mt-1.5 text-lg">{body}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      <div className="border-line border-t">
-        <BoardPeek />
-      </div>
+      <BoardPeek items={items} />
     </main>
   );
 }

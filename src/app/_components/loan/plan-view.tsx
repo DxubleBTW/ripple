@@ -79,7 +79,7 @@ function Source({ school }: { school: PickedSchool }) {
         <>
           {" "}
           <a
-            className="link text-paper"
+            className="link"
             href={url}
             target="_blank"
             rel="noreferrer noopener"
@@ -103,18 +103,15 @@ function YourSchool({
 }) {
   const toTop = () => window.scrollTo({ top: 0 });
   return (
-    <section
-      id="school"
-      className="border-line scroll-mt-16 border-t py-20 md:py-28"
-    >
+    <section id="school" className="scroll-mt-16 py-20 md:py-28">
       <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
         <div>
           <h2 className="display head-lg">
             {plan ? "Change your details" : "See it with your own loan"}
           </h2>
           <p className="text-dim mt-4 max-w-md text-lg">
-            Tell GradBuddy your school and major. It works out what you&rsquo;d
-            likely borrow, and the tower rebuilds to match.
+            GradBuddy works out what you&rsquo;d likely borrow, and the tower
+            rebuilds to match.
           </p>
         </div>
         {userId ? (
@@ -132,7 +129,9 @@ function YourSchool({
   );
 }
 
-export function PlanView({ userId }: { userId: string | null }) {
+type PlanViewProps = { userId: string | null; name: string };
+
+export function PlanView({ userId, name }: PlanViewProps) {
   const signedIn = userId !== null;
   const plan = api.aid.get.useQuery(undefined, { enabled: signedIn });
   const kept = api.aid.kept.useQuery(undefined, { enabled: signedIn });
@@ -179,6 +178,7 @@ export function PlanView({ userId }: { userId: string | null }) {
   return (
     <>
       <TowerLab
+        name={name}
         loan={school.loan}
         source={<Source school={school} />}
         past={past}
@@ -187,7 +187,7 @@ export function PlanView({ userId }: { userId: string | null }) {
       />
 
       {mine && !loan && (
-        <section className="border-line border-t py-16">
+        <section className="py-16">
           <div className="wrap">
             <h2 className="display head-lg">
               {mine.totalBorrowed === 0
@@ -212,15 +212,14 @@ export function PlanView({ userId }: { userId: string | null }) {
       )}
 
       {cash > 0 && (
-        <section className="border-line border-t py-20 md:py-28">
+        <section className="py-20 md:py-28">
           <div className="wrap grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
             <div>
               <h2 className="display head-lg">
                 It only counts if you ask for a smaller loan
               </h2>
               <p className="text-dim mt-5 max-w-lg text-lg">
-                Ripple can&rsquo;t touch your loan. Your aid office can. Send
-                them this note once you know you won&rsquo;t need the money.
+                Your aid office can lower it. Send them this note.
               </p>
               <div className="mt-5">
                 <ReturnRule />
@@ -234,7 +233,7 @@ export function PlanView({ userId }: { userId: string | null }) {
       {mine && userId && <GapSection plan={mine} userId={userId} />}
 
       {mine?.planTitle && (
-        <section className="border-line border-t py-20 md:py-28">
+        <section className="py-20 md:py-28">
           <div className="wrap grid gap-14 lg:grid-cols-2 lg:gap-20">
             <PlanDetails plan={mine} />
             <MajorCompare plan={mine} />

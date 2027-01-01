@@ -40,9 +40,9 @@ export function SceneCanvas<P>({
       ]);
       if (gone || !canvas.current || !labels) return;
       const made = make(labels);
+      made.set(latest.current);
       stop = mount(canvas.current, made);
       actor.current = made;
-      made.set(latest.current);
       canvas.current.style.opacity = "1";
     };
     start().catch((error: unknown) => {

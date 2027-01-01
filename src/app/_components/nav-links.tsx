@@ -28,14 +28,14 @@ export function NavLinks({ className }: { className?: string }) {
               href={link.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative isolate flex min-h-12 items-center justify-center px-2 text-center text-[0.9375rem] leading-tight font-semibold whitespace-nowrap transition-colors active:opacity-70 md:min-h-10 md:px-4 md:text-base",
-                active ? "text-ink" : "hover:text-crimson-lit",
+                "relative isolate flex min-h-12 items-center justify-center px-2 text-center text-[0.9375rem] leading-tight font-bold whitespace-nowrap transition-colors active:opacity-70 md:min-h-10 md:px-4 md:text-base",
+                active ? "text-white" : "hover:text-crimson",
               )}
             >
               {active && (
                 <motion.span
                   layoutId={`nav-${id}`}
-                  className="bg-paper absolute inset-0 -z-10 rounded-lg"
+                  className="bg-crimson absolute inset-0 -z-10 rounded-full"
                   transition={{ type: "spring", stiffness: 420, damping: 30 }}
                 />
               )}

@@ -8,7 +8,8 @@
 
 ## What it does
 
-- **The crowd.** The home page, the board and the post form share one 3D crowd. On the home page, tap anyone to pass a favor on, or scroll to follow one favor from you to Priya to Sam. On the board, each open post is a person you can tap.
+- **The campus.** The home page is a small 3D campus. Every open post is a person standing where that help happens: rides in the parking lot, tutoring at the library. Drag, zoom, or tap someone to answer them. Scroll to follow one favor across campus.
+- **The line.** On the board the same people line up. Swipe, use the arrow keys, or pick from the list.
 - **Needs and offers.** Ask for help or offer it: tutoring, rides, textbooks, notes and anything else. Filter by kind or category.
 - **Credits that are held until help happens.** Posting a need sets its credits aside. A helper presses **I got you**, and the poster confirms afterwards, which moves the credits. Cancelling an open need returns them all.
 - **Full history.** Your profile lists every credit you earned, spent and have on hold.
@@ -32,7 +33,7 @@ Students borrow to cover costs a classmate could sometimes cover for free: a tex
 Ripple does not pay loans, and credits have no dollar value. The saving is real only if the student asks their aid office for a smaller loan, so the page writes that note for them.
 
 1. **Your loan as a tower.** `POST /v1/plan` takes a school, major, state and family income, and returns the amount borrowed, the monthly payment and the number of payments. The tower has one sheet for each day of repayment. Visitors can try their own school without signing in.
-2. **What a favor changes.** Pick favors and the sheets you would no longer owe lift off. Ripple does this sum itself from the GradBuddy plan (`src/lib/ripple.ts`), using rough store prices.
+2. **What a favor changes.** You stand on top of the tower. Pick favors, the sheets you would no longer owe lift off, and you come down. Ripple does this sum itself from the GradBuddy plan (`src/lib/ripple.ts`), using rough store prices.
 3. **A note to the aid office.** It asks for a smaller loan, or how to return the money within 120 days.
 4. **The weeks before aid lands.** From savings, the next bill and weekly costs, Ripple shows when money runs short (`src/lib/gap.ts`) and which offers on the board could help before then. GradBuddy can fill in typical costs for the school.
 5. **Another major.** Plans the same school with a different major, side by side.
@@ -41,7 +42,7 @@ Colleges and majors come from `GET /v1/colleges` and `GET /v1/colleges/{id}/majo
 
 ## Tech stack
 
-Next.js 15 (App Router), TypeScript, Tailwind CSS 4, tRPC 11, Prisma with PostgreSQL on Supabase, NextAuth v5 with Google, three.js for the crowd and the tower, Motion for the rest of the animation.
+Next.js 15 (App Router), TypeScript, Tailwind CSS 4, tRPC 11, Prisma with PostgreSQL on Supabase, NextAuth v5 with Google, three.js for the campus, the line and the tower, Motion for the rest of the animation.
 
 ## Run it locally
 

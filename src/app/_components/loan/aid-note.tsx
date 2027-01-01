@@ -22,7 +22,7 @@ export function AidNote({ amount, collegeName }: AidNoteProps) {
   };
 
   return (
-    <div className="bg-paper text-ink rounded-2xl p-6 md:p-9">
+    <div className="red rounded-[2rem] p-6 md:p-9">
       <p className="leading-relaxed whitespace-pre-line select-text md:text-lg">
         {note}
       </p>

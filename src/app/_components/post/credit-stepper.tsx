@@ -14,7 +14,7 @@ const MIN = 1;
 const MAX = 100;
 
 const stepClass =
-  "flex size-12 shrink-0 items-center justify-center rounded-xl border border-edge bg-slate transition-transform hover:bg-slate-lit active:scale-90 aria-disabled:opacity-40";
+  "flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-white transition-transform hover:bg-blush active:scale-90 aria-disabled:opacity-40";
 
 export function CreditStepper({
   value,

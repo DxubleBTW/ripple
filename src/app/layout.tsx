@@ -19,7 +19,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0d0f14",
+  themeColor: "#fbf3ed",
 };
 
 const archivo = Archivo({
@@ -33,10 +33,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={archivo.variable}>
-      <body className="bg-ink text-paper min-h-dvh font-sans antialiased">
+      <body className="bg-paper text-ink min-h-dvh font-sans antialiased">
         <a
           href="#main"
-          className="focus:bg-paper focus:text-ink sr-only z-[60] rounded-lg px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="focus:bg-ink sr-only z-[60] rounded-lg px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:text-white"
         >
           Skip to content
         </a>

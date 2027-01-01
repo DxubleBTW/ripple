@@ -33,7 +33,7 @@ function Waterline({ weeks }: { weeks: GapWeek[] }) {
       </ul>
       <div aria-hidden className="relative h-56 md:h-72">
         <div
-          className="bg-slate absolute inset-x-0 bottom-0"
+          className="bg-pink absolute inset-x-0 bottom-0"
           style={{ top: `${zero}%` }}
         />
         <div className="absolute inset-0 flex gap-1.5 px-2 md:gap-3 md:px-4">
@@ -55,7 +55,7 @@ function Waterline({ weeks }: { weeks: GapWeek[] }) {
                     "absolute inset-x-0",
                     week.short
                       ? "bg-crimson origin-top rounded-b-lg"
-                      : "bg-paper origin-bottom rounded-t-lg",
+                      : "bg-ink origin-bottom rounded-t-lg",
                   )}
                   style={{
                     top: `${week.short ? zero : zero - size}%`,
@@ -95,7 +95,7 @@ export function GapSection({ plan, userId }: { plan: Plan; userId: string }) {
   const short = gap.amount > 0 && gap.firstGapDate;
 
   return (
-    <section className="border-line border-t py-20 md:py-28">
+    <section className="bg-blush py-20 md:py-28">
       <div className="wrap">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-end lg:gap-16">
           <div>
@@ -135,13 +135,11 @@ export function GapSection({ plan, userId }: { plan: Plan; userId: string }) {
                     Your {credits} credits can cover these instead
                   </h3>
                   <p className="text-dim mt-3 max-w-md">
-                    If any of these are on your list before{" "}
-                    {formatDate(plan.disbursementDate)}, a classmate can help so
-                    you don&rsquo;t have to pay someone. Credits can&rsquo;t pay
-                    a bill.
+                    A classmate helps, so you don&rsquo;t pay someone. Credits
+                    can&rsquo;t pay a bill.
                   </p>
                 </div>
-                <ul className="divide-line divide-y">
+                <ul className="grid gap-3">
                   {cover.picks.map((item) => (
                     <li key={itemKey(item)}>
                       <PostLink item={item} />

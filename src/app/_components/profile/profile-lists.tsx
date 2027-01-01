@@ -17,7 +17,9 @@ type Offers = RouterOutputs["offer"]["getMine"];
 type Transactions = RouterOutputs["credit"]["getTransactions"];
 
 const List = ({ children }: { children: React.ReactNode }) => (
-  <ul className="divide-line border-line divide-y border-y">{children}</ul>
+  <ul className="divide-line divide-y rounded-3xl bg-white px-5 md:px-8">
+    {children}
+  </ul>
 );
 
 const firstName = (name: string | null | undefined) =>

@@ -10,6 +10,7 @@ import {
 } from "~/app/_components/profile/profile-lists";
 import { ErrorState, Loading } from "~/app/_components/ui/states";
 import { panelId, tabId, Tabs } from "~/app/_components/ui/tabs";
+import { circleOf } from "~/lib/circle";
 import { summarizeLedger } from "~/lib/ledger";
 import { api } from "~/trpc/react";
 
@@ -36,12 +37,18 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
     [transactions.data, needs.data, userId],
   );
 
+  const circle = useMemo(
+    () => circleOf([...(needs.data ?? []), ...(offers.data ?? [])], userId),
+    [needs.data, offers.data, userId],
+  );
+
   const active = { credits: transactions, needs, offers }[tab];
 
   return (
     <div className="wrap">
       <ProfileHeader
         name={name}
+        circle={circle}
         balance={balance.data}
         earned={totals.earned}
         spent={totals.spent}

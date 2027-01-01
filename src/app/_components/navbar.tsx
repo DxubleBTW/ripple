@@ -5,7 +5,7 @@ import { CreditBadge } from "~/app/_components/credit-badge";
 import { NavLinks } from "~/app/_components/nav-links";
 import { auth } from "~/server/auth";
 
-const bar = "pointer-events-auto border-line bg-slate border";
+const bar = "pointer-events-auto bg-white shadow-(--shadow-panel)";
 
 export async function Navbar() {
   const session = await auth();
@@ -17,11 +17,13 @@ export async function Navbar() {
         <div className="wrap flex items-center justify-between gap-3 py-3 md:py-5">
           <Link
             href="/"
-            className={`${bar} display hover:text-crimson-lit flex h-12 items-center rounded-xl px-4 pb-0.5 text-2xl transition-colors active:opacity-70`}
+            className={`${bar} display text-crimson hover:text-deep flex h-12 items-center rounded-full px-5 pb-0.5 text-2xl transition-colors active:opacity-70`}
           >
             ripple
           </Link>
-          <div className={`${bar} flex h-12 items-center gap-1 rounded-xl p-1`}>
+          <div
+            className={`${bar} flex h-12 items-center gap-1 rounded-full p-1`}
+          >
             <NavLinks className="hidden md:flex" />
             {signedIn && <CreditBadge />}
             <AuthButton signedIn={signedIn} />
@@ -30,7 +32,7 @@ export async function Navbar() {
       </header>
       <nav
         aria-label="Main"
-        className={`${bar} fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-xl p-1 md:hidden`}
+        className={`${bar} fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-full p-1 md:hidden`}
       >
         <NavLinks className="grid grid-cols-[1fr_0.8fr_1.35fr_0.8fr]" />
       </nav>

@@ -11,7 +11,7 @@ import {
   ClaimOfferButton,
 } from "~/app/_components/feed/offer-actions";
 import { ButtonLink } from "~/app/_components/ui/button";
-import { type FeedItem } from "~/lib/feed";
+import { itemKey, type FeedItem } from "~/lib/feed";
 
 type FeedActionProps = {
   item: FeedItem;
@@ -61,7 +61,9 @@ function OtherNeed({
 export function FeedAction({ item, currentUserId, onDone }: FeedActionProps) {
   if (!currentUserId) {
     return (
-      <ButtonLink href="/signin?callbackUrl=/board">
+      <ButtonLink
+        href={`/signin?callbackUrl=${encodeURIComponent(`/board?post=${itemKey(item)}`)}`}
+      >
         Sign in to {item.kind === "need" ? "help" : "claim"}
       </ButtonLink>
     );
