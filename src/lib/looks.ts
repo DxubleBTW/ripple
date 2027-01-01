@@ -1,13 +1,13 @@
 import { type Category } from "~/lib/categories";
 
 export const TONE = {
-  crimson: "#e2495b",
+  crimson: "#d6334b",
   deep: "#8f1f31",
   wine: "#5b1422",
   ink: "#0d0f14",
-  slate: "#283040",
+  slate: "#2a2430",
   paper: "#ede9e0",
-  pink: "#f4b5b0",
+  amber: "#e9b766",
   white: "#fffdf8",
 } as const;
 
@@ -50,14 +50,14 @@ const HAIRS = [TONE.ink, TONE.ink, "#3a1a1c", "#6d2a24", "#d8b690"];
 const TOPS = [
   TONE.crimson,
   TONE.ink,
-  TONE.pink,
+  TONE.amber,
   TONE.deep,
   TONE.white,
   TONE.slate,
   TONE.crimson,
 ];
 const LEGS = [TONE.ink, TONE.slate, TONE.wine, TONE.ink];
-const CLOTHS = [TONE.ink, TONE.white, TONE.deep, TONE.crimson, TONE.pink];
+const CLOTHS = [TONE.ink, TONE.white, TONE.deep, TONE.crimson, TONE.amber];
 const PROPS: Prop[] = ["pack", "book", "cup", "phones", "board", "none"];
 
 /** A seeded random source, so a crowd looks the same on every visit. */
@@ -104,7 +104,7 @@ const KNOWN: Record<string, Partial<Look>> = {
     hair: "long",
     hairColor: TONE.ink,
     cloth: TONE.deep,
-    top: TONE.pink,
+    top: TONE.amber,
     legs: TONE.ink,
     body: "hoodie",
   },

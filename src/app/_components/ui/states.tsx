@@ -18,8 +18,8 @@ type EmptyStateProps = {
 export function EmptyState({ title, body, href, cta }: EmptyStateProps) {
   return (
     <div className="py-10">
-      <p className="display head-md">{title}</p>
-      <p className="text-dim mt-2 max-w-md">{body}</p>
+      <p className="display head-lg">{title}</p>
+      <p className="mt-3 max-w-md text-lg">{body}</p>
       {href && cta && (
         <ButtonLink href={href} className="mt-6">
           {cta}
@@ -48,7 +48,7 @@ export function FormError({ children }: { children?: string }) {
   return (
     <p
       role="alert"
-      className="border-crimson text-deep rounded-2xl border-2 bg-white px-4 py-3 font-semibold"
+      className="bg-deep rounded-[4px] px-4 py-3 font-semibold text-white"
     >
       {children}
     </p>

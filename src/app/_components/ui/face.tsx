@@ -6,12 +6,12 @@ export function Face({ look, className }: { look: Look; className?: string }) {
   const { skin, hair, hairColor, cloth, top, body } = look;
   const covered = hair === "short" || hair === "bun" || hair === "long";
   const ground =
-    top === TONE.pink || top === TONE.crimson ? "#fbdfd8" : TONE.pink;
+    top === TONE.amber || top === TONE.white ? "#8f1f31" : TONE.amber;
   return (
     <svg
       viewBox="0 0 64 64"
       aria-hidden
-      className={cn("size-14 shrink-0 rounded-2xl", className)}
+      className={cn("size-14 shrink-0 rounded-[4px]", className)}
       style={{ background: ground }}
     >
       {hair === "long" && (

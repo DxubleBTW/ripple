@@ -9,7 +9,7 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer className="bg-ink text-paper relative pt-14 pb-32 md:pb-14">
+    <footer className="bg-ink pt-14 pb-32 text-white md:pb-14">
       <div className="wrap flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="display head-lg">Ripple is free</p>
@@ -20,7 +20,7 @@ export function Footer() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="link hover:text-pink inline-flex min-h-11 items-center"
+                className="link hover:text-amber inline-flex min-h-11 items-center"
               >
                 {link.label}
               </Link>

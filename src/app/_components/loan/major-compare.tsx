@@ -86,7 +86,7 @@ export function MajorCompare({ plan }: { plan: Plan }) {
             </thead>
             <tbody>
               {ROWS.map((row) => (
-                <tr key={row.label} className="border-line border-t">
+                <tr key={row.label} className="border-tan border-t-2">
                   <th scope="row" className="py-3 font-normal">
                     {row.label}
                   </th>

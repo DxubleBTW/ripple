@@ -2,15 +2,15 @@
 
 import { useId, useMemo, useState } from "react";
 
-import { ProfileHeader } from "~/app/_components/profile/profile-header";
 import {
   NeedList,
   OfferList,
   TransactionList,
 } from "~/app/_components/profile/profile-lists";
+import { ProfileRoom } from "~/app/_components/profile/profile-room";
 import { ErrorState, Loading } from "~/app/_components/ui/states";
 import { panelId, tabId, Tabs } from "~/app/_components/ui/tabs";
-import { circleOf } from "~/lib/circle";
+import { keepsakesOf } from "~/lib/keepsakes";
 import { summarizeLedger } from "~/lib/ledger";
 import { api } from "~/trpc/react";
 
@@ -37,24 +37,34 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
     [transactions.data, needs.data, userId],
   );
 
-  const circle = useMemo(
-    () => circleOf([...(needs.data ?? []), ...(offers.data ?? [])], userId),
+  const things = useMemo(
+    () => keepsakesOf(needs.data ?? [], offers.data ?? [], userId),
     [needs.data, offers.data, userId],
   );
 
   const active = { credits: transactions, needs, offers }[tab];
 
   return (
-    <div className="wrap">
-      <ProfileHeader
-        name={name}
-        circle={circle}
-        balance={balance.data}
-        earned={totals.earned}
-        spent={totals.spent}
-        held={totals.held}
-      />
-      <section className="mt-14">
+    <>
+      <ProfileRoom name={name} balance={balance.data} things={things} />
+      <section className="wrap py-16 md:py-24">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+          <h2 className="display head-lg">Where your credits went</h2>
+          <dl className="flex flex-wrap gap-x-8 gap-y-3">
+            {(
+              [
+                ["Earned", totals.earned],
+                ["Spent", totals.spent],
+                ["Held for your posts", totals.held],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="text-dim">{label}</dt>
+                <dd className="display text-3xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         <Tabs
           label="Your activity"
           idBase={idBase}
@@ -85,6 +95,6 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
           ) : null}
         </div>
       </section>
-    </div>
+    </>
   );
 }

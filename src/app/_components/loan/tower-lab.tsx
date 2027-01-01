@@ -1,24 +1,30 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 
-import type { TowerProps } from "~/app/_components/scene/tower-scene";
-import { Tower } from "~/app/_components/scene/scenes";
-import { CountUp } from "~/app/_components/ui/count-up";
-import { CheckIcon } from "~/app/_components/ui/icons";
-import { cn } from "~/lib/cn";
+import type {
+  DescentProps,
+  Level,
+} from "~/app/_components/scene/descent-world";
+import { WorldView } from "~/app/_components/scene/world-view";
+import { Button } from "~/app/_components/ui/button";
+import { Icon } from "~/app/_components/ui/icons";
+import { type Category } from "~/lib/categories";
 import { formatMoney } from "~/lib/gap";
 import { lookOf } from "~/lib/looks";
 import { rippleOf, type Loan } from "~/lib/ripple";
 
+const loadDescent = () =>
+  import("~/app/_components/scene/descent-world").then((m) => m.createDescent);
+
 /** Rough off-campus prices. Nothing on Ripple is ever charged. */
-const FAVORS = [
-  { id: "book", text: "lends you a textbook", cash: 85 },
-  { id: "ride", text: "drives you home", cash: 45 },
-  { id: "tutor", text: "tutors you twice", cash: 80 },
-  { id: "move", text: "helps you move", cash: 60 },
-  { id: "notes", text: "shares a study guide", cash: 20 },
-] as const;
+const FAVORS: { id: string; text: string; category: Category; cash: number }[] =
+  [
+    { id: "book", text: "Lends a book", category: "textbook", cash: 85 },
+    { id: "ride", text: "Drives you home", category: "ride", cash: 45 },
+    { id: "tutor", text: "Tutors you twice", category: "tutoring", cash: 80 },
+    { id: "move", text: "Helps you move", category: "other", cash: 60 },
+  ];
 
 export type Scenario = { picked: string[]; terms: number };
 type Past = { total: number; favors: { id: string; title: string }[] };
@@ -39,6 +45,13 @@ type TowerLabProps = {
   onChange: (scenario: Scenario) => void;
 };
 
+const glide = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+
+const count = (value: number) => value.toLocaleString("en-US");
+
 export function TowerLab({
   name,
   loan,
@@ -48,136 +61,186 @@ export function TowerLab({
   onChange,
 }: TowerLabProps) {
   const sliderId = useId();
+  const ride = useRef<HTMLElement>(null);
+  const dayText = useRef<HTMLSpanElement>(null);
+  const [level, setLevel] = useState<Level>("top");
   const { picked, terms } = scenario;
   const cash = scenarioCash(scenario) + (past?.total ?? 0);
   const { days, neverRepaid, notBorrowed } = rippleOf(cash, loan);
   const shown = Math.round(days);
+  const total = Math.round((loan.repaymentMonths * 365.25) / 12);
 
   const look = useMemo(
     () => ({ ...lookOf(name), prop: "none" as const }),
     [name],
   );
-  const scene = useMemo<TowerProps>(
-    () => ({
-      days,
-      total: (loan.repaymentMonths * 365.25) / 12,
-      look,
-    }),
-    [days, loan.repaymentMonths, look],
+  // The day changes every frame, so it skips React.
+  const onDay = useCallback((day: number) => {
+    if (dayText.current) dayText.current.textContent = count(day);
+  }, []);
+  const scene = useMemo<DescentProps>(
+    () => ({ days, total, look, onLevel: setLevel, onDay }),
+    [days, total, look, onDay],
   );
 
+  const toTop = () => {
+    const top = ride.current?.offsetTop ?? 0;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: glide() });
+  };
+  const change = (next: Scenario) => {
+    onChange(next);
+    toTop();
+  };
   const toggle = (id: string) =>
-    onChange({
+    change({
       terms,
       picked: picked.includes(id)
         ? picked.filter((other) => other !== id)
         : [...picked, id],
     });
+  const rideDown = () => {
+    const node = ride.current;
+    if (!node) return;
+    window.scrollTo({
+      top: node.offsetTop + node.offsetHeight - window.innerHeight,
+      behavior: glide(),
+    });
+  };
+
+  const atTop = level === "top";
+  const note = atTop
+    ? shown > 0
+      ? `That’s how far favors brought you down, if you also borrow ${formatMoney(notBorrowed)} less.`
+      : `${count(total)} days of paying back a student loan. Each sheet is one.`
+    : level === "ground"
+      ? "Help here means less to climb."
+      : "Still paying.";
 
   return (
-    <section className="wrap grid pt-24 pb-16 lg:grid-cols-2 lg:gap-x-16 lg:pt-32">
-      <div className="lg:col-start-1 lg:row-start-1">
-        <h1 className="display head-xl text-crimson">
-          Borrow the book, not the money
-        </h1>
-        <p className="mt-4 max-w-[40ch] text-lg">
-          That&rsquo;s you on top of every day you&rsquo;ll spend repaying a
-          student loan. Get help from classmates and come down.
-        </p>
-      </div>
+    <>
+      <section ref={ride} data-ride className="relative h-[340svh]">
+        <div
+          data-stage
+          className="bg-sand sticky top-0 h-svh min-h-[34rem] overflow-clip"
+        >
+          <WorldView load={loadDescent} scene={scene} />
+          <div className="over">
+            <div className="over-head">
+              <h1 className="display head-xl block-head">
+                {level === "ground" ? (
+                  "Back on campus"
+                ) : level === "riding" ? (
+                  <>
+                    Day{" "}
+                    <span ref={dayText} className="tabular-nums">
+                      {count(shown)}
+                    </span>
+                  </>
+                ) : shown > 0 ? (
+                  `${count(shown)} ${shown === 1 ? "day" : "days"} sooner`
+                ) : (
+                  "Standing on a loan"
+                )}
+              </h1>
+              <p className="block-note max-w-sm">{note}</p>
+            </div>
 
-      <div className="bg-paper sticky top-0 z-10 max-lg:-mx-[clamp(1.125rem,4vw,3.5rem)] max-lg:mt-2 max-lg:h-[46svh] max-lg:min-h-80 lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mt-32 lg:h-svh">
-        <Tower scene={scene} className="bottom-20 lg:bottom-32" />
-        <div className="from-paper pointer-events-none absolute inset-x-0 bottom-20 h-16 bg-linear-to-t to-transparent lg:bottom-32 lg:h-40" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-[clamp(1.125rem,4vw,3.5rem)] pb-3 lg:px-0 lg:pb-10 lg:text-center">
-          <p className="display text-crimson text-4xl whitespace-nowrap tabular-nums lg:text-6xl">
-            <CountUp value={shown} duration={0.7} />{" "}
-            {shown === 1 ? "day" : "days"} sooner
-          </p>
-          <p className="mt-1 font-semibold">
-            {cash > 0
-              ? `if you also borrow ${formatMoney(notBorrowed)} less`
-              : "Pick something to start"}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-8 lg:col-start-1 lg:row-start-2">
-        {past && past.total > 0 && (
-          <div className="bg-blush mb-7 rounded-3xl p-5">
-            <h2 className="text-lg font-bold">Classmates already covered</h2>
-            <ul className="mt-1">
-              {past.favors.map((favor) => (
-                <li key={favor.id}>{favor.title}</li>
-              ))}
-            </ul>
+            <div className="over-foot">
+              <div hidden={atTop}>
+                <Button variant="ink" icon="undo" onClick={toTop}>
+                  Back to the top
+                </Button>
+              </div>
+              <div hidden={!atTop}>
+                <Button
+                  variant="ink"
+                  icon="down"
+                  onClick={rideDown}
+                  className="max-md:min-h-12 max-md:py-2"
+                >
+                  See how far down
+                </Button>
+                <fieldset className="mt-3">
+                  <legend className="sr-only">What if a classmate</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {FAVORS.map((favor) => (
+                      <button
+                        key={favor.id}
+                        type="button"
+                        aria-pressed={picked.includes(favor.id)}
+                        onClick={() => toggle(favor.id)}
+                        className="pick max-md:gap-2 max-md:px-3 max-md:text-[0.9375rem]"
+                      >
+                        <Icon
+                          category={favor.category}
+                          className="size-5 shrink-0"
+                        />
+                        {favor.text}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="mt-2 grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 rounded-[4px] bg-white px-3.5">
+                  <label htmlFor={sliderId} className="font-bold">
+                    For{" "}
+                    <span className="text-xl font-black tabular-nums">
+                      {terms}
+                    </span>{" "}
+                    {terms === 1 ? "term" : "terms"}
+                  </label>
+                  <input
+                    id={sliderId}
+                    type="range"
+                    min={1}
+                    max={8}
+                    value={terms}
+                    className="slider"
+                    onChange={(event) =>
+                      change({ picked, terms: Number(event.target.value) })
+                    }
+                  />
+                </div>
+                <p className="mt-2 rounded-[4px] bg-white px-3.5 py-1.5 text-sm font-semibold">
+                  Ripple never charges you or pays your loan.
+                </p>
+              </div>
+            </div>
           </div>
-        )}
-        <fieldset>
-          <legend className="display head-md">
-            {past?.total ? "What if someone also" : "What if a classmate"}
-          </legend>
-          <ul className="mt-4 flex flex-wrap gap-2.5">
-            {FAVORS.map((favor) => {
-              const on = picked.includes(favor.id);
-              return (
-                <li key={favor.id}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggle(favor.id)}
-                    className={cn("btn px-5", on ? "btn-main" : "btn-quiet")}
-                  >
-                    {on && <CheckIcon />}
-                    {favor.text}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </fieldset>
-        <div className="mt-6 max-w-md">
-          <label
-            htmlFor={sliderId}
-            className="flex justify-between gap-4 font-bold"
-          >
-            <span>Every term, for</span>
-            <output htmlFor={sliderId}>
-              {terms} {terms === 1 ? "term" : "terms"}
-            </output>
-          </label>
-          <input
-            id={sliderId}
-            type="range"
-            min={1}
-            max={8}
-            value={terms}
-            className="slider"
-            onChange={(event) =>
-              onChange({ picked, terms: Number(event.target.value) })
-            }
-          />
+          <p aria-live="polite" className="sr-only">
+            {shown} days sooner
+          </p>
         </div>
+      </section>
 
-        <div className="mt-4 rounded-3xl bg-white p-5">
-          <p className="text-lg font-bold">
-            Ripple never charges you or pays your loan.
-          </p>
-          <p className="mt-1">
-            Buying the same things would cost about {formatMoney(cash)}, or{" "}
-            {formatMoney(neverRepaid)} once you repay it with interest.
-          </p>
-        </div>
-        <details className="text-dim mt-4 max-w-[56ch]">
-          <summary className="min-h-11 content-center font-bold">
-            Where the numbers come from
-          </summary>
-          <div className="pb-2">
-            Each sheet is one day of repaying. Prices are rough off-campus
-            guesses. {source}
+      <section className="py-16 md:py-24">
+        <div className="wrap grid gap-10 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="display head-lg">Borrow the book, not the money</h2>
+            <p className="mt-4 max-w-md text-lg">
+              Buying the same things would cost about {formatMoney(cash)}, or{" "}
+              {formatMoney(neverRepaid)} once you repay it with interest.
+            </p>
+            <details className="mt-3 max-w-[56ch]">
+              <summary className="min-h-11 content-center font-bold">
+                Where the numbers come from
+              </summary>
+              <div className="pb-2">
+                Prices are rough off-campus guesses. {source}
+              </div>
+            </details>
           </div>
-        </details>
-      </div>
-    </section>
+          {past && past.total > 0 && (
+            <div className="bg-sand self-start rounded-[5px] p-6">
+              <h3 className="display head-md">Classmates already covered</h3>
+              <ul className="mt-2 text-lg">
+                {past.favors.map((favor) => (
+                  <li key={favor.id}>{favor.title}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
   );
 }

@@ -5,6 +5,7 @@ import { Archivo } from "next/font/google";
 
 import { Footer } from "~/app/_components/footer";
 import { Navbar } from "~/app/_components/navbar";
+import { PressRings } from "~/app/_components/ui/press-rings";
 import { MotionProvider } from "~/app/_components/ui/motion-provider";
 import { TRPCReactProvider } from "~/trpc/react";
 
@@ -19,7 +20,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#fbf3ed",
+  themeColor: "#14131a",
 };
 
 const archivo = Archivo({
@@ -36,7 +37,7 @@ export default function RootLayout({
       <body className="bg-paper text-ink min-h-dvh font-sans antialiased">
         <a
           href="#main"
-          className="focus:bg-ink sr-only z-[60] rounded-lg px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:text-white"
+          className="focus:bg-ink sr-only z-[60] rounded-[4px] px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:text-white"
         >
           Skip to content
         </a>
@@ -45,6 +46,7 @@ export default function RootLayout({
             <Navbar />
             {children}
             <Footer />
+            <PressRings />
           </MotionProvider>
         </TRPCReactProvider>
       </body>

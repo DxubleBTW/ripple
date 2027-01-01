@@ -53,11 +53,11 @@ export function PostScreen({ kind, name }: PostScreenProps) {
   const [contact, setContact] = useState("");
   const [problem, setProblem] = useState<string>();
 
-  const onSuccess = () => {
+  const onSuccess = ({ id }: { id: string }) => {
     void utils.need.invalidate();
     void utils.offer.invalidate();
     void utils.credit.invalidate();
-    router.push("/board");
+    router.push(`/board?post=${kind}-${id}`);
   };
   const createNeed = api.need.create.useMutation({ onSuccess });
   const createOffer = api.offer.create.useMutation({ onSuccess });
@@ -123,8 +123,8 @@ export function PostScreen({ kind, name }: PostScreenProps) {
         className="wrap grid gap-x-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
       >
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <h1 className="display head-xl text-crimson">{copy.heading}</h1>
-          <label className="red relative mt-6 block rounded-[2rem] p-5 md:mt-8 md:p-7">
+          <h1 className="display head-xl">{copy.heading}</h1>
+          <label className="bg-crimson relative mt-5 block rounded-[5px] p-5 text-white md:mt-7 md:p-7">
             <span className="sr-only">Title</span>
             <textarea
               rows={2}
@@ -190,7 +190,7 @@ export function PostScreen({ kind, name }: PostScreenProps) {
               </Field>
             </div>
           )}
-          <details className="rounded-3xl bg-white px-5 py-3">
+          <details className="rounded-[4px] bg-white px-5 py-3">
             <summary className="min-h-11 content-center font-bold">
               What would this cost off campus?
             </summary>
@@ -216,6 +216,7 @@ export function PostScreen({ kind, name }: PostScreenProps) {
           <Button
             type="submit"
             disabled={active.isPending || active.isSuccess}
+            icon="check"
             className="w-full"
           >
             {active.isPending || active.isSuccess ? "Posting" : copy.submit}

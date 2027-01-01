@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 
-import { MinusIcon, PlusIcon } from "~/app/_components/ui/icons";
+import { Icon } from "~/app/_components/ui/icons";
 
 type CreditStepperProps = {
   value: number;
@@ -13,8 +13,7 @@ type CreditStepperProps = {
 const MIN = 1;
 const MAX = 100;
 
-const stepClass =
-  "flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-white transition-transform hover:bg-blush active:scale-90 aria-disabled:opacity-40";
+const stepClass = "square size-12";
 
 export function CreditStepper({
   value,
@@ -53,7 +52,7 @@ export function CreditStepper({
         className={stepClass}
         onClick={() => clamp(value - 1)}
       >
-        <MinusIcon />
+        <Icon name="minus" />
       </button>
       <div
         role="spinbutton"
@@ -63,7 +62,7 @@ export function CreditStepper({
         aria-valuemax={ceiling}
         aria-valuenow={value}
         onKeyDown={handleKey}
-        className="relative flex h-16 min-w-16 items-center justify-center overflow-hidden rounded-2xl"
+        className="relative flex h-16 min-w-16 items-center justify-center overflow-hidden"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
@@ -86,7 +85,7 @@ export function CreditStepper({
         className={stepClass}
         onClick={() => clamp(value + 1)}
       >
-        <PlusIcon />
+        <Icon name="plus" />
       </button>
       <span aria-live="polite">{value === 1 ? "credit" : "credits"}</span>
     </div>

@@ -225,46 +225,51 @@ async function resetPosts() {
 }
 
 async function resetLedger() {
-  await db.creditTransaction.deleteMany({
-    where: { userId: { in: DEMO_IDS } },
-  });
-  await db.creditTransaction.createMany({
-    data: [
-      { userId: DEMO_STUDENT_ID, amount: 5, reason: "Welcome bonus" },
-      {
-        userId: DEMO_STUDENT_ID,
-        amount: 9,
-        reason: "Earned: helped with Intro Stats office hours",
-      },
-      {
-        userId: DEMO_STUDENT_ID,
-        amount: -4,
-        reason: "Held for: Help setting up R for my stats lab",
-        refId: "demo-need-r",
-      },
-      {
-        userId: DEMO_STUDENT_ID,
-        amount: 2,
-        reason: "Earned: Library tour for new students was claimed",
-      },
-      {
-        userId: DEMO_STUDENT_ID,
-        amount: 7,
-        reason: "Earned: helped with a chem lab write-up",
-      },
-      {
-        userId: DEMO_STUDENT_ID,
-        amount: -4,
-        reason: "Spent: claimed Intro Stats textbook for the term",
-        refId: "demo-offer-statsbook",
-      },
-      {
-        userId: DEMO_STUDENT_ID,
-        amount: -3,
-        reason: "Spent: claimed Ride home for fall break",
-        refId: "demo-offer-ridehome",
-      },
-    ],
+  await db.$transaction(async (tx) => {
+    // Two people can sign in as Maya at once. Without the lock, both resets
+    // would add her history.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(7411)`;
+    await tx.creditTransaction.deleteMany({
+      where: { userId: { in: DEMO_IDS } },
+    });
+    await tx.creditTransaction.createMany({
+      data: [
+        { userId: DEMO_STUDENT_ID, amount: 5, reason: "Welcome bonus" },
+        {
+          userId: DEMO_STUDENT_ID,
+          amount: 9,
+          reason: "Earned: helped with Intro Stats office hours",
+        },
+        {
+          userId: DEMO_STUDENT_ID,
+          amount: -4,
+          reason: "Held for: Help setting up R for my stats lab",
+          refId: "demo-need-r",
+        },
+        {
+          userId: DEMO_STUDENT_ID,
+          amount: 2,
+          reason: "Earned: Library tour for new students was claimed",
+        },
+        {
+          userId: DEMO_STUDENT_ID,
+          amount: 7,
+          reason: "Earned: helped with a chem lab write-up",
+        },
+        {
+          userId: DEMO_STUDENT_ID,
+          amount: -4,
+          reason: "Spent: claimed Intro Stats textbook for the term",
+          refId: "demo-offer-statsbook",
+        },
+        {
+          userId: DEMO_STUDENT_ID,
+          amount: -3,
+          reason: "Spent: claimed Ride home for fall break",
+          refId: "demo-offer-ridehome",
+        },
+      ],
+    });
   });
 }
 

@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { PostCard } from "~/app/_components/feed/post-card";
 import { PostRow } from "~/app/_components/feed/post-row";
+import { Ticket } from "~/app/_components/feed/ticket";
 import { useFeed } from "~/app/_components/feed/use-feed";
-import type { LineupProps } from "~/app/_components/scene/lineup-scene";
-import { Lineup } from "~/app/_components/scene/scenes";
+import type { Note, WallProps } from "~/app/_components/scene/wall-world";
+import { WorldView } from "~/app/_components/scene/world-view";
 import { ButtonLink } from "~/app/_components/ui/button";
-import { ArrowIcon } from "~/app/_components/ui/icons";
+import { Icon } from "~/app/_components/ui/icons";
 import { EmptyState, ErrorState, Loading } from "~/app/_components/ui/states";
 import { Filter } from "~/app/_components/ui/tabs";
 import { FILTER_LABELS, FILTERS, type CategoryFilter } from "~/lib/categories";
-import { itemKey, sortItems } from "~/lib/feed";
-import { toMark } from "~/lib/marks";
+import { itemKey, sortItems, type FeedItem } from "~/lib/feed";
+import { askLine, firstName } from "~/lib/marks";
+
+const loadWall = () =>
+  import("~/app/_components/scene/wall-world").then((m) => m.createWall);
 
 const KINDS = [
   { id: "all", label: "Everyone" },
@@ -28,23 +31,47 @@ const CATEGORY_OPTIONS = FILTERS.map((id) => ({
   label: FILTER_LABELS[id],
 }));
 
-const arrow =
-  "border-ink hover:bg-blush flex size-12 items-center justify-center rounded-full border-2 bg-white transition-transform duration-200 ease-(--ease-spring) hover:scale-105 active:scale-90";
+const PER_WALL = { tall: 9, wide: 12 };
+
+const toNote = (item: FeedItem): Note => ({
+  key: itemKey(item),
+  kind: item.kind,
+  who: `${firstName(item.ownerName)} ${askLine(item)}`,
+  title: item.title,
+  credits: item.credits,
+});
+
+/** True when the screen is taller than it is wide. */
+function useTall() {
+  const [tall, setTall] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(orientation: portrait)");
+    const read = () => setTall(query.matches);
+    read();
+    query.addEventListener("change", read);
+    return () => query.removeEventListener("change", read);
+  }, []);
+  return tall;
+}
 
 type BoardProps = { currentUserId: string | null; start: string | null };
 
 export function Board({ currentUserId, start }: BoardProps) {
   const [kind, setKind] = useState<Kind>("all");
   const [category, setCategory] = useState<CategoryFilter>("all");
-  const [chosen, setChosen] = useState<string | null>(start);
-  const [cheer, setCheer] = useState(0);
-  const stage = useRef<HTMLElement>(null);
+  const [openKey, setOpenKey] = useState<string | null>(start);
+  /** An answered post leaves the feed. Its ticket stays up until you look away. */
+  const [answered, setAnswered] = useState<FeedItem | null>(null);
+  const [asList, setAsList] = useState(false);
+  const [flat, setFlat] = useState(false);
+  const [page, setPage] = useState(0);
+  const tall = useTall();
   const feed = useFeed();
 
   const items = useMemo(
     () =>
       sortItems(feed.items, "urgent")
-        // Your own posts wait at the end of the line.
+        // Your own posts go last.
         .sort(
           (a, b) =>
             Number(a.ownerId === currentUserId) -
@@ -57,143 +84,222 @@ export function Board({ currentUserId, start }: BoardProps) {
         ),
     [feed.items, kind, category, currentUserId],
   );
-  const found = items.findIndex((item) => itemKey(item) === chosen);
-  const index = Math.max(0, found);
-  const current = items[index];
-  const focus = current ? itemKey(current) : null;
 
-  const people = useMemo(() => items.map(toMark), [items]);
-  const scene = useMemo<LineupProps>(
-    () => ({ people, pose: "row", focus, cheer, far: 9.2, onFocus: setChosen }),
-    [people, focus, cheer],
+  const size = tall ? PER_WALL.tall : PER_WALL.wide;
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const opened = items.findIndex((item) => itemKey(item) === openKey);
+  const shown =
+    opened >= 0 ? Math.floor(opened / size) : Math.min(page, pages - 1);
+
+  const notes = useMemo(
+    () => items.slice(shown * size, (shown + 1) * size).map(toNote),
+    [items, shown, size],
+  );
+  const open =
+    items[opened] ??
+    (answered && itemKey(answered) === openKey ? answered : null);
+  const scene = useMemo<WallProps>(
+    () => ({ notes, open: openKey, onOpen: setOpenKey }),
+    [notes, openKey],
   );
 
-  const go = (by: number) => {
-    const next = items[(index + by + items.length) % items.length];
-    if (next) setChosen(itemKey(next));
+  const list = asList || flat;
+  const ready = !feed.isError && !feed.isPending;
+  const close = () => {
+    setPage(shown);
+    setOpenKey(null);
+  };
+  const pick = (next: () => void) => {
+    next();
+    setPage(0);
+    setOpenKey(null);
   };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
-      if (target.closest("input, textarea, select")) return;
-      if (event.key === "ArrowRight") go(1);
-      if (event.key === "ArrowLeft") go(-1);
+      if (event.key === "Escape") setOpenKey(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
 
-  return (
-    <>
-      <section
-        ref={stage}
-        aria-label="People on the board"
-        className="relative pt-20 md:pt-24"
-      >
-        <div className="wrap relative z-10 flex flex-col items-center gap-4 text-center">
-          <h1 className="display head-xl text-crimson max-md:text-[2.3rem]">
-            Who needs you?
-          </h1>
-          <Filter
-            label="Show"
-            options={KINDS}
-            value={kind}
-            onChange={setKind}
-          />
-        </div>
+  const ticket = open && (
+    <Ticket
+      key={itemKey(open)}
+      item={open}
+      currentUserId={currentUserId}
+      onDone={(item) => {
+        setAnswered(item);
+        window.setTimeout(
+          () => setOpenKey((key) => (key === itemKey(item) ? null : key)),
+          3200,
+        );
+      }}
+      onClose={close}
+    />
+  );
 
+  const filters = (
+    <div className="space-y-2">
+      <Filter
+        even
+        label="Show"
+        options={KINDS}
+        value={kind}
+        onChange={(value) => pick(() => setKind(value))}
+      />
+      {list && (
+        <Filter
+          label="Category"
+          options={CATEGORY_OPTIONS}
+          value={category}
+          onChange={(value) => pick(() => setCategory(value))}
+        />
+      )}
+    </div>
+  );
+
+  const post = (
+    <div className="pick-row">
+      {/* The phone menu already has Ask. */}
+      <ButtonLink href="/needs/new" icon="plus" className="max-md:hidden">
+        Ask for help
+      </ButtonLink>
+      <ButtonLink href="/offers/new" variant="quiet" icon="plus">
+        Offer help
+      </ButtonLink>
+    </div>
+  );
+
+  const swap = !flat && (
+    <button
+      type="button"
+      className="pick"
+      onClick={() => {
+        setAsList(!asList);
+        setOpenKey(null);
+        setCategory("all");
+      }}
+    >
+      <Icon name={list ? "pin" : "list"} />
+      {list ? "Wall" : "List"}
+    </button>
+  );
+
+  const nothing = (
+    <EmptyState
+      title="Nothing up here yet"
+      body="Try another filter, or be the first to ask."
+    />
+  );
+
+  if (list || feed.isError) {
+    return (
+      <section className="wrap min-h-svh pt-(--top) pb-24">
+        <h1 className="display head-xl">Take one off the wall</h1>
         {feed.isError ? (
-          <div className="wrap">
-            <ErrorState
-              message="The board did not load"
-              onRetry={feed.refetch}
-            />
-          </div>
-        ) : feed.isPending ? (
-          <div className="h-[70svh]">
-            <Loading label="Calling everyone over" />
-          </div>
-        ) : !current ? (
-          <div className="wrap flex justify-center text-center">
-            <EmptyState
-              title="Nobody here yet"
-              body="Try another filter, or be the first to ask."
-            />
-          </div>
+          <ErrorState message="The board did not load" onRetry={feed.refetch} />
         ) : (
           <>
-            <div className="relative -mt-4 h-[32svh] min-h-52 md:-mt-3 md:h-[40svh]">
-              <Lineup scene={scene} />
+            <div className="mt-6 flex flex-wrap items-start justify-between gap-3">
+              {filters}
+              {swap}
             </div>
-            <div className="wrap relative z-10 grid max-w-5xl grid-cols-2 items-center gap-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-5">
-              <div
-                aria-live="polite"
-                className="col-span-2 md:order-2 md:col-span-1"
-              >
-                <PostCard
-                  wide
-                  key={focus}
-                  item={current}
-                  currentUserId={currentUserId}
-                  onDone={() => setCheer((value) => value + 1)}
-                />
-              </div>
-              <button
-                type="button"
-                aria-label="Previous person"
-                onClick={() => go(-1)}
-                className={`${arrow} justify-self-end md:order-1`}
-              >
-                <ArrowIcon className="rotate-180" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next person"
-                onClick={() => go(1)}
-                className={`${arrow} md:order-3`}
-              >
-                <ArrowIcon />
-              </button>
-            </div>
+            {!ready ? (
+              <Loading label="Loading posts" />
+            ) : items.length === 0 ? (
+              nothing
+            ) : (
+              <ul className="mt-7 grid items-start gap-3 lg:grid-cols-2">
+                {items.map((item) => {
+                  const key = itemKey(item);
+                  return (
+                    <li key={key}>
+                      {key === openKey ? (
+                        ticket
+                      ) : (
+                        <PostRow
+                          item={item}
+                          active={false}
+                          onOpen={() => setOpenKey(key)}
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <div className="mt-9">{post}</div>
           </>
         )}
       </section>
+    );
+  }
 
-      <section aria-label="Everyone" className="wrap py-16 md:py-24">
-        <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
-          <h2 className="display head-lg">Or pick from the list</h2>
-          <Filter
-            label="Category"
-            options={CATEGORY_OPTIONS}
-            value={category}
-            onChange={setCategory}
-          />
+  return (
+    <section
+      data-stage
+      aria-label="The board"
+      className="bg-ink relative h-svh min-h-[34rem] overflow-clip"
+    >
+      {ready && (
+        <WorldView load={loadWall} scene={scene} onFail={() => setFlat(true)} />
+      )}
+      <div className="over">
+        <div data-head hidden={!!open} className="over-head">
+          <h1 className="display head-xl block-head bg-crimson">
+            Take one off the wall
+          </h1>
         </div>
-        <ul className="mt-7 grid gap-3 lg:grid-cols-2">
-          {items.map((item) => {
-            const key = itemKey(item);
-            return (
-              <li key={key}>
-                <PostRow
-                  item={item}
-                  active={key === focus}
-                  onOpen={() => {
-                    setChosen(key);
-                    stage.current?.scrollIntoView();
-                  }}
-                />
-              </li>
-            );
-          })}
+        {!ready && (
+          <div className="grid h-full place-items-center text-white">
+            <Loading label="Pinning up notes" />
+          </div>
+        )}
+        {ready && items.length === 0 && (
+          <div className="grid h-full place-items-center px-6 text-white">
+            {nothing}
+          </div>
+        )}
+        <div data-foot className="over-foot">
+          {ticket ?? (
+            <div className="space-y-2.5">
+              {filters}
+              <div className="flex flex-wrap items-center gap-2">
+                {post}
+                {swap}
+                {pages > 1 && (
+                  <button
+                    type="button"
+                    className="pick"
+                    onClick={() => setPage((shown + 1) % pages)}
+                  >
+                    More
+                    <Icon name="go" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+        {/* The same notes as buttons, for keyboards and screen readers. */}
+        <ul className="sr-only" aria-label="Notes">
+          {notes.map((note) => (
+            <li key={note.key}>
+              <button
+                type="button"
+                className="pointer-events-auto"
+                onClick={() => setOpenKey(note.key)}
+              >
+                {note.who}: {note.title}, {note.credits} credits
+              </button>
+            </li>
+          ))}
         </ul>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href="/needs/new">Ask for help</ButtonLink>
-          <ButtonLink href="/offers/new" variant="quiet">
-            Offer help
-          </ButtonLink>
-        </div>
-      </section>
-    </>
+        <p aria-live="polite" className="sr-only">
+          {open ? `${firstName(open.ownerName)}: ${open.title}` : ""}
+        </p>
+      </div>
+    </section>
   );
 }

@@ -1,9 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId } from "react";
 
 import { cn } from "~/lib/cn";
 
@@ -14,12 +12,11 @@ const LINKS = [
   { href: "/profile", label: "You" },
 ];
 
-export function NavLinks({ className }: { className?: string }) {
+export function NavLinks() {
   const pathname = usePathname();
-  const id = useId();
 
   return (
-    <ul className={cn("items-center", className)}>
+    <ul className="flex max-[820px]:grid max-[820px]:grid-cols-[1fr_0.8fr_1.45fr_0.8fr]">
       {LINKS.map((link) => {
         const active = link.href === pathname;
         return (
@@ -28,18 +25,18 @@ export function NavLinks({ className }: { className?: string }) {
               href={link.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative isolate flex min-h-12 items-center justify-center px-2 text-center text-[0.9375rem] leading-tight font-bold whitespace-nowrap transition-colors active:opacity-70 md:min-h-10 md:px-4 md:text-base",
-                active ? "text-white" : "hover:text-crimson",
+                "tab group relative flex h-12 items-center justify-center overflow-hidden rounded-[4px] px-5 font-bold whitespace-nowrap transition-transform duration-200 ease-(--ease-spring) active:translate-y-0.5 max-[820px]:px-1",
+                active &&
+                  "bg-crimson shadow-[inset_0_-4px_0_var(--color-deep)]",
               )}
             >
-              {active && (
-                <motion.span
-                  layoutId={`nav-${id}`}
-                  className="bg-crimson absolute inset-0 -z-10 rounded-full"
-                  transition={{ type: "spring", stiffness: 420, damping: 30 }}
+              {link.label}
+              {!active && (
+                <span
+                  aria-hidden
+                  className="bg-crimson absolute inset-x-0 bottom-0 h-[5px] origin-bottom scale-y-0 transition-transform duration-200 group-hover:scale-y-100"
                 />
               )}
-              {link.label}
             </Link>
           </li>
         );

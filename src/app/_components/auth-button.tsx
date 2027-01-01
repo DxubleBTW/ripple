@@ -1,26 +1,29 @@
 import Link from "next/link";
 
+import { cn } from "~/lib/cn";
 import { signOut } from "~/server/auth";
 
-const className =
-  "flex h-10 items-center rounded-full px-3 md:px-4 font-bold whitespace-nowrap transition-colors hover:text-crimson active:opacity-70";
+const face = "pick min-h-[2.9rem] whitespace-nowrap";
 
-export function AuthButton({ signedIn }: { signedIn: boolean }) {
+type AuthButtonProps = { signedIn: boolean; className?: string };
+
+export function AuthButton({ signedIn, className }: AuthButtonProps) {
   if (signedIn) {
     return (
       <form
+        className={className}
         action={async () => {
           "use server";
           await signOut({ redirectTo: "/" });
         }}
       >
-        <button className={className}>Sign out</button>
+        <button className={face}>Sign out</button>
       </form>
     );
   }
 
   return (
-    <Link href="/signin" className={className}>
+    <Link href="/signin" className={cn(face, className)}>
       Sign in
     </Link>
   );

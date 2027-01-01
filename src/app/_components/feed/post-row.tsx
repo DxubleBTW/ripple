@@ -31,8 +31,7 @@ function Body({ item }: { item: FeedItem }) {
   );
 }
 
-const row =
-  "group flex h-full w-full items-center gap-4 rounded-3xl p-3.5 pr-5 text-left transition-[background-color,transform] duration-200 active:scale-[0.98]";
+const row = "group pick h-full w-full gap-4 p-3.5 pr-5 pl-5 font-medium";
 
 type PostRowProps = { item: FeedItem; active: boolean; onOpen: () => void };
 
@@ -42,7 +41,7 @@ export function PostRow({ item, active, onOpen }: PostRowProps) {
       type="button"
       aria-pressed={active}
       onClick={onOpen}
-      className={cn(row, active ? "bg-blush" : "hover:bg-blush bg-white")}
+      className={row}
     >
       <Body item={item} />
     </button>
@@ -51,10 +50,7 @@ export function PostRow({ item, active, onOpen }: PostRowProps) {
 
 export function PostLink({ item }: { item: FeedItem }) {
   return (
-    <Link
-      href={`/board?post=${itemKey(item)}`}
-      className={cn(row, "hover:bg-blush bg-white")}
-    >
+    <Link href={`/board?post=${itemKey(item)}`} className={cn(row, "text-ink")}>
       <Body item={item} />
     </Link>
   );

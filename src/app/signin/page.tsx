@@ -27,7 +27,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           <Maya className="md:-left-16" />
         </div>
         <div className="w-full max-w-md">
-          <h1 className="display head-xl text-crimson">Meet Maya</h1>
+          <h1 className="display head-xl">Meet Maya</h1>
           <p className="mt-4 text-lg">
             A made-up student with 12 credits. Try anything, it all resets.
           </p>
@@ -37,7 +37,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
               await signIn("demo", { redirectTo: target });
             }}
           >
-            <Button type="submit" variant="main" className="mt-5 w-full">
+            <Button type="submit" className="mt-5 w-full">
               Try it as Maya
             </Button>
           </form>

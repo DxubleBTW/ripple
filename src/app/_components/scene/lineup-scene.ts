@@ -32,12 +32,12 @@ export function createLineup(host: HTMLElement): Actor<LineupProps> {
   const kit = new Kit(scene, 420);
   const ripples = new Ripples(scene);
   for (const [radius, opacity] of [
-    [1.5, 0.95],
-    [2.9, 0.6],
-    [4.7, 0.36],
-    [7, 0.2],
+    [1.5, 0.7],
+    [2.9, 0.4],
+    [4.7, 0.22],
+    [7, 0.1],
   ] as const) {
-    const ring = flatRing(radius - 0.16, radius + 0.16, TONE.pink);
+    const ring = flatRing(radius - 0.16, radius + 0.16, TONE.crimson);
     ring.material.opacity = opacity;
     ring.position.y = 0.01;
     scene.add(ring);

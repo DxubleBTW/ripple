@@ -238,7 +238,7 @@ export class Kit {
     if (prop === "papers") {
       person.grip = 1;
       add(3, "box", [0, -0.5, 0.12], [0.32, 0.03, 0.42], TONE.white);
-      add(3, "box", [0.03, -0.53, 0.14], [0.32, 0.02, 0.42], TONE.pink);
+      add(3, "box", [0.03, -0.53, 0.14], [0.32, 0.02, 0.42], TONE.amber);
     }
     if (prop === "cup") {
       person.grip = 1;
@@ -266,7 +266,7 @@ export class Kit {
       }
     }
     if (prop === "board") {
-      add(0, "box", [-width - 0.17, 0.62, 0], [0.07, 0.28, 0.95], TONE.pink);
+      add(0, "box", [-width - 0.17, 0.62, 0], [0.07, 0.28, 0.95], TONE.amber);
       for (const z of [-0.3, 0.3]) {
         add(
           0,
@@ -285,7 +285,7 @@ export class Kit {
     }
     if (prop === "parcel") {
       person.grip = 2;
-      add(0, "box", [0, 0.84, 0.47], [0.62, 0.5, 0.5], TONE.pink);
+      add(0, "box", [0, 0.84, 0.47], [0.62, 0.5, 0.5], TONE.amber);
       add(0, "box", [0, 0.84, 0.47], [0.12, 0.51, 0.51], TONE.deep);
     }
     this.people.push(person);

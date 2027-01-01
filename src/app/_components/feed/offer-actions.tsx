@@ -24,7 +24,9 @@ export function ClaimOfferButton({
 
   return (
     <ActionButton
-      label={`Claim for ${credits} ${credits === 1 ? "credit" : "credits"}`}
+      label="Yes please"
+      sub={`Spend ${credits} ${credits === 1 ? "credit" : "credits"}`}
+      icon="check"
       doneLabel="Claimed"
       pending={claim.isPending}
       done={claim.isSuccess}
@@ -44,6 +46,7 @@ export function CancelOfferButton({ id }: { id: string }) {
     <ActionButton
       variant="quiet"
       label="Withdraw offer"
+      icon="undo"
       doneLabel="Withdrawn"
       pending={cancel.isPending}
       done={cancel.isSuccess}

@@ -1,12 +1,10 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useRef } from "react";
 
 import { nextIndex } from "~/app/_components/ui/roving";
-import { CheckIcon } from "~/app/_components/ui/icons";
+import { Icon } from "~/app/_components/ui/icons";
 import { CATEGORIES, CATEGORY_LABELS, type Category } from "~/lib/categories";
-import { cn } from "~/lib/cn";
 
 type CategoryChipsProps = {
   value: Category;
@@ -27,15 +25,11 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
   };
 
   return (
-    <div
-      role="radiogroup"
-      aria-label="Category"
-      className="flex flex-wrap gap-2"
-    >
+    <div role="radiogroup" aria-label="Category" className="pick-row">
       {CATEGORIES.map((category, index) => {
         const active = category === value;
         return (
-          <motion.button
+          <button
             key={category}
             ref={(node) => {
               refs.current[index] = node;
@@ -44,27 +38,13 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
             role="radio"
             aria-checked={active}
             tabIndex={active ? 0 : -1}
-            whileTap={{ scale: 0.92 }}
             onClick={() => onChange(category)}
             onKeyDown={(event) => handleKey(event, index)}
-            className={cn(
-              "flex min-h-11 items-center gap-2 rounded-full border-2 px-4 font-bold transition-colors",
-              active
-                ? "border-crimson bg-crimson text-white"
-                : "border-edge hover:bg-blush bg-white",
-            )}
+            className="pick"
           >
-            <span
-              aria-hidden
-              className={cn(
-                "flex size-5 items-center justify-center rounded-full border-2 border-current",
-                active && "text-crimson border-white bg-white",
-              )}
-            >
-              {active && <CheckIcon className="size-3" />}
-            </span>
+            <Icon category={category} />
             {CATEGORY_LABELS[category]}
-          </motion.button>
+          </button>
         );
       })}
     </div>

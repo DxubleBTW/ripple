@@ -1,242 +1,165 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
-import { PostCard } from "~/app/_components/feed/post-card";
 import { PostLink } from "~/app/_components/feed/post-row";
+import { Ticket } from "~/app/_components/feed/ticket";
 import { useFeed } from "~/app/_components/feed/use-feed";
-import type {
-  CampusProps,
-  PlaceId,
-} from "~/app/_components/scene/campus-scene";
-import { Campus } from "~/app/_components/scene/scenes";
+import { ThumbStick } from "~/app/_components/home/thumb-stick";
+import type { Stick, WalkProps } from "~/app/_components/scene/walk-world";
+import { WorldView } from "~/app/_components/scene/world-view";
 import { ButtonLink } from "~/app/_components/ui/button";
-import { CloseIcon, MinusIcon, PlusIcon } from "~/app/_components/ui/icons";
-import { cn } from "~/lib/cn";
 import { itemKey, sortItems, type FeedItem } from "~/lib/feed";
-import { toMark } from "~/lib/marks";
+import { lookOf } from "~/lib/looks";
+import { firstName, toMark } from "~/lib/marks";
 
-const PLACES: { id: PlaceId; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "library", label: "Library" },
-  { id: "dorms", label: "Dorms" },
-  { id: "lot", label: "Parking lot" },
-  { id: "cafe", label: "Café" },
-];
-
-const STEPS: { place: PlaceId; title: string; body: string }[] = [
-  {
-    place: "lot",
-    title: "Give someone a ride",
-    body: "You get their credits.",
-  },
-  {
-    place: "library",
-    title: "Get help from someone else",
-    body: "Spend them on anyone. Nobody has to pay you back.",
-  },
-  {
-    place: "cafe",
-    title: "They pass it on",
-    body: "One favor keeps the whole campus moving.",
-  },
-];
+const loadWalk = () =>
+  import("~/app/_components/scene/walk-world").then((m) => m.createWalk);
 
 const FACTS = [
-  ["You can’t buy credits", "Everyone starts with 5."],
+  ["You can’t buy them", "Everyone starts with 5."],
   ["You can’t cash them out", "They only turn into help."],
   ["Nobody takes a cut", "Give 5, they get 5."],
 ] as const;
 
-const round =
-  "border-ink hover:bg-blush flex size-11 items-center justify-center rounded-full border-2 bg-white transition-transform duration-200 ease-(--ease-spring) hover:scale-105 active:scale-90";
+type LandingProps = { userId: string | null; name: string };
 
-function BoardPeek({ items }: { items: FeedItem[] }) {
-  if (items.length === 0) return null;
-  return (
-    <section className="wrap py-20 md:py-28">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <h2 className="display head-lg">Waiting on a yes</h2>
-        <ButtonLink href="/board" variant="quiet">
-          See everyone
-        </ButtonLink>
-      </div>
-      <ul className="mt-8 grid gap-3 lg:grid-cols-2">
-        {items.slice(0, 4).map((item) => (
-          <li key={itemKey(item)}>
-            <PostLink item={item} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+function headline(helped: FeedItem[], waiting: number) {
+  const last = helped.at(-1);
+  if (!last) return "Someone here needs you";
+  if (waiting === 0) return "That’s everyone!";
+  return helped.length === 1
+    ? `${firstName(last.ownerName)} is coming along`
+    : `${helped.length} favors and counting`;
 }
 
-export function Landing({ userId }: { userId: string | null }) {
-  const story = useRef<HTMLElement>(null);
-  const [step, setStep] = useState(0);
-  const [place, setPlace] = useState<CampusProps["place"]>({ id: "all" });
-  const [zoom, setZoom] = useState<CampusProps["zoom"]>(null);
-  const [active, setActive] = useState<string | null>(null);
+export function Landing({ userId, name }: LandingProps) {
   const feed = useFeed();
-  const items = useMemo(() => sortItems(feed.items, "urgent"), [feed.items]);
-  const marks = useMemo(() => items.map(toMark), [items]);
+  const [open, setOpen] = useState<FeedItem | null>(null);
+  const [helped, setHelped] = useState<FeedItem[]>([]);
+  const [flat, setFlat] = useState(false);
+  // The thumb stick and the 3D scene share this object.
+  const [stick] = useState<Stick>({ x: 0, y: 0 });
 
-  useEffect(() => {
-    let last = 0;
-    const read = () => {
-      const node = story.current;
-      if (!node) return;
-      const room = node.offsetHeight - window.innerHeight;
-      const along = -node.getBoundingClientRect().top / Math.max(1, room);
-      const next = Math.round(Math.min(1, Math.max(0, along)) * STEPS.length);
-      if (next === last) return;
-      last = next;
-      setStep(next);
-      setActive(null);
-      setPlace({ id: STEPS[next - 1]?.place ?? "all" });
-    };
-    read();
-    window.addEventListener("scroll", read, { passive: true });
-    return () => window.removeEventListener("scroll", read);
-  }, []);
-
-  const scene = useMemo<CampusProps>(
-    () => ({ marks, active, place, zoom, onPick: setActive }),
-    [marks, active, place, zoom],
+  const waiting = useMemo(
+    () =>
+      sortItems(feed.items, "urgent").filter(
+        (item) =>
+          item.kind === "need" &&
+          item.ownerId !== userId &&
+          !item.claimedById &&
+          !helped.some((done) => itemKey(done) === itemKey(item)),
+      ),
+    [feed.items, helped, userId],
   );
-  const open = items.find((item) => itemKey(item) === active);
-  const atRest = step === 0 && !open;
-  const fade = "transition-opacity duration-500 ease-(--ease-glide)";
+
+  const near = useCallback(
+    (key: string | null) =>
+      setOpen((now) =>
+        key === null
+          ? null
+          : (waiting.find((item) => itemKey(item) === key) ?? now),
+      ),
+    [waiting],
+  );
+
+  const me = useMemo(
+    () => ({ ...lookOf(name), prop: "pack" as const }),
+    [name],
+  );
+  const scene = useMemo<WalkProps>(
+    () => ({
+      me,
+      marks: waiting.map(toMark),
+      helped: helped.map(itemKey),
+      open: open && itemKey(open),
+      stick,
+      onNear: near,
+    }),
+    [me, waiting, helped, open, stick, near],
+  );
+
+  const done = (item: FeedItem) => {
+    window.setTimeout(() => {
+      setHelped((list) => [...list, item]);
+      setOpen((now) => (now === item ? null : now));
+    }, 1500);
+  };
 
   return (
     <main id="main">
-      <section ref={story} className="relative h-[380svh]">
-        <div className="sticky top-0 h-svh min-h-[36rem] overflow-clip">
-          <div
-            className={cn(
-              "wrap absolute inset-x-0 top-20 text-center md:top-24",
-              fade,
-              (!atRest || place.id !== "all") && "opacity-0",
-            )}
-          >
-            <h1 className="display text-crimson text-[clamp(3.1rem,7.6vw,8.25rem)] leading-[0.88]">
-              One favor keeps going
+      <section
+        data-stage
+        className="relative h-svh min-h-[34rem] overflow-clip bg-[#f2c69a]"
+      >
+        {flat ? (
+          <ul className="wrap absolute inset-x-0 top-80 grid gap-3">
+            {waiting.slice(0, 3).map((item) => (
+              <li key={itemKey(item)}>
+                <PostLink item={item} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <WorldView
+            load={loadWalk}
+            scene={scene}
+            onFail={() => setFlat(true)}
+          />
+        )}
+        <div className="over">
+          <div data-head hidden={!!open} className="over-head">
+            <h1 className="display head-xl block-head">
+              {headline(helped, waiting.length)}
             </h1>
-          </div>
-
-          <Campus scene={scene} />
-
-          <div
-            inert={!atRest}
-            className={cn(
-              "wrap pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] flex flex-col gap-3 md:bottom-8 md:flex-row md:items-end md:justify-between",
-              fade,
-              !atRest && "opacity-0",
-            )}
-          >
-            <div
-              className={cn(
-                "pointer-events-auto rounded-[1.75rem] bg-white p-4 shadow-(--shadow-panel) md:max-w-sm md:p-6",
-                place.id !== "all" && "max-md:hidden",
-              )}
-            >
-              <p className="text-base leading-snug font-semibold md:text-xl">
-                Help a classmate, earn credits, get help back. Free, and credits
-                aren&rsquo;t money.
-              </p>
-              <ButtonLink
-                href={userId ? "/board" : "/signin"}
-                className="mt-3 w-full md:mt-4"
-              >
-                {userId ? "See who needs you" : "Try it as Maya"}
-              </ButtonLink>
-            </div>
-            <div className="pointer-events-auto order-first flex max-w-full items-center gap-1.5 max-md:-mx-1 max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:px-1 md:order-none">
-              {PLACES.map(({ id, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={place.id === id}
-                  onClick={() => setPlace({ id })}
-                  className={cn(
-                    "min-h-11 shrink-0 rounded-full px-4 font-bold whitespace-nowrap transition-[background-color,transform] duration-200 active:scale-95",
-                    place.id === id
-                      ? "bg-crimson text-white"
-                      : "hover:bg-blush bg-white",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-              <span className="ml-2 hidden gap-1.5 md:flex">
-                <button
-                  type="button"
-                  aria-label="Zoom in"
-                  onClick={() => setZoom({ by: 0.72 })}
-                  className={round}
-                >
-                  <PlusIcon />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Zoom out"
-                  onClick={() => setZoom({ by: 1.4 })}
-                  className={round}
-                >
-                  <MinusIcon />
-                </button>
+            <p className="block-note flex items-center gap-3">
+              {/* No scene, so nothing to walk around. */}
+              <span aria-hidden hidden={flat} className="keys">
+                <kbd>↑</kbd>
+                <kbd>←</kbd>
+                <kbd>↓</kbd>
+                <kbd>→</kbd>
               </span>
-            </div>
+              <span>
+                {helped.length > 0
+                  ? "One favor keeps going."
+                  : flat
+                    ? "Help them, and they help someone else."
+                    : "Walk up and help. They help someone else."}
+              </span>
+            </p>
           </div>
-
-          {open && step === 0 && (
-            <div className="wrap pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] flex justify-end md:inset-y-0 md:bottom-0 md:items-center">
-              <PostCard
-                key={active}
+          <div data-foot className="over-foot">
+            {open ? (
+              <Ticket
+                key={itemKey(open)}
                 item={open}
                 currentUserId={userId}
-                onDone={() => window.setTimeout(() => setActive(null), 2400)}
-                className="rise pointer-events-auto max-h-[52svh] w-full overflow-y-auto md:max-w-md"
-                corner={
-                  <button
-                    type="button"
-                    aria-label="Close"
-                    onClick={() => setActive(null)}
-                    className="hover:bg-deep -mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-90"
-                  >
-                    <CloseIcon />
-                  </button>
-                }
+                onDone={done}
+                onClose={() => setOpen(null)}
               />
-            </div>
-          )}
-
-          {STEPS.map((item, index) => {
-            const shown = step === index + 1;
-            return (
-              <div
-                key={item.title}
-                inert={!shown}
-                className={cn(
-                  "wrap pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-10",
-                  fade,
-                  !shown && "opacity-0",
-                )}
+            ) : (
+              <ButtonLink
+                href={userId ? "/board" : "/signin"}
+                variant="ink"
+                sub={userId ? undefined : "Free, no card"}
               >
-                <div className="red rounded-[2rem] p-6 md:max-w-xl md:p-9">
-                  <h2 className="display head-xl">{item.title}</h2>
-                  <p className="mt-3 text-lg leading-snug font-semibold md:text-2xl">
-                    {item.body}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+                {userId ? "See the board" : "Try it as Maya"}
+              </ButtonLink>
+            )}
+          </div>
+          <ThumbStick value={stick} hidden={!!open || flat} />
+          <p aria-live="polite" className="sr-only">
+            {open
+              ? `${firstName(open.ownerName)}: ${open.title}`
+              : helped.length > 0
+                ? `You helped ${firstName(helped.at(-1)?.ownerName)}`
+                : ""}
+          </p>
         </div>
       </section>
 
-      <section className="red py-20 md:py-28">
+      <section className="bg-crimson py-20 text-white md:py-28">
         <div className="wrap">
           <h2 className="display text-[clamp(3rem,10vw,9rem)] leading-[0.88]">
             Credits aren&rsquo;t money
@@ -249,10 +172,11 @@ export function Landing({ userId }: { userId: string | null }) {
               </div>
             ))}
           </dl>
+          <ButtonLink href="/board" variant="ink" className="mt-10 md:mt-14">
+            See who needs help
+          </ButtonLink>
         </div>
       </section>
-
-      <BoardPeek items={items} />
     </main>
   );
 }

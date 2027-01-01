@@ -33,7 +33,7 @@ function Waterline({ weeks }: { weeks: GapWeek[] }) {
       </ul>
       <div aria-hidden className="relative h-56 md:h-72">
         <div
-          className="bg-pink absolute inset-x-0 bottom-0"
+          className="bg-tan absolute inset-x-0 bottom-0"
           style={{ top: `${zero}%` }}
         />
         <div className="absolute inset-0 flex gap-1.5 px-2 md:gap-3 md:px-4">
@@ -54,8 +54,8 @@ function Waterline({ weeks }: { weeks: GapWeek[] }) {
                   className={cn(
                     "absolute inset-x-0",
                     week.short
-                      ? "bg-crimson origin-top rounded-b-lg"
-                      : "bg-ink origin-bottom rounded-t-lg",
+                      ? "bg-crimson origin-top"
+                      : "bg-ink origin-bottom",
                   )}
                   style={{
                     top: `${week.short ? zero : zero - size}%`,
@@ -95,7 +95,7 @@ export function GapSection({ plan, userId }: { plan: Plan; userId: string }) {
   const short = gap.amount > 0 && gap.firstGapDate;
 
   return (
-    <section className="bg-blush py-20 md:py-28">
+    <section className="bg-sand py-20 md:py-28">
       <div className="wrap">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-end lg:gap-16">
           <div>

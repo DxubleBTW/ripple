@@ -34,9 +34,12 @@ export function toMark(item: FeedItem) {
   const key = isCategory(item.category) ? item.category : "other";
   return {
     key: itemKey(item),
+    kind: item.kind,
     name: firstName(item.ownerName),
     rest: askLine(item),
     look: { ...lookOf(item.ownerName), prop: PROP_FOR[key] },
     category: item.category,
   };
 }
+
+export type Mark = ReturnType<typeof toMark>;

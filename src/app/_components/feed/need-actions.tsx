@@ -27,6 +27,8 @@ export function ClaimNeedButton({
   return (
     <ActionButton
       label="I got you"
+      sub={`Earn ${credits} ${credits === 1 ? "credit" : "credits"}`}
+      icon="check"
       doneLabel={settled ? `+${credits} credits` : "This one is yours"}
       pending={claim.isPending}
       done={claim.isSuccess}
@@ -56,6 +58,7 @@ export function ConfirmNeedButton({
   return (
     <ActionButton
       label={`Confirm ${helper} helped`}
+      icon="check"
       doneLabel="Credits sent"
       pending={confirm.isPending}
       done={confirm.isSuccess}
@@ -75,6 +78,7 @@ export function ReleaseNeedButton({ id }: IdProps) {
     <ActionButton
       variant="quiet"
       label="Step back"
+      icon="undo"
       doneLabel="Released"
       pending={release.isPending}
       done={release.isSuccess}
@@ -95,6 +99,7 @@ export function CancelNeedButton({ id }: IdProps) {
     <ActionButton
       variant="quiet"
       label="Cancel and refund"
+      icon="undo"
       doneLabel="Refunded"
       pending={cancel.isPending}
       done={cancel.isSuccess}

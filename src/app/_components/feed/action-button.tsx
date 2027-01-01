@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 
 import { Button, type ButtonVariant } from "~/app/_components/ui/button";
-import { CheckIcon } from "~/app/_components/ui/icons";
+import { Icon, type IconName } from "~/app/_components/ui/icons";
 
 type ActionButtonProps = {
   label: string;
@@ -13,6 +13,8 @@ type ActionButtonProps = {
   error?: string;
   note?: string;
   variant?: ButtonVariant;
+  icon?: IconName;
+  sub?: string;
   onClick: () => void;
 };
 
@@ -24,6 +26,8 @@ export function ActionButton({
   error,
   note,
   variant,
+  icon,
+  sub,
   onClick,
 }: ActionButtonProps) {
   return (
@@ -36,9 +40,9 @@ export function ActionButton({
             initial={{ scale: 0.6, rotate: -6, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 400, damping: 16 }}
-            className="btn bg-ink text-white"
+            className="bg-ink inline-flex min-h-[3.5rem] items-center gap-2.5 rounded-[4px] px-5 text-lg font-extrabold text-white"
           >
-            <CheckIcon /> {doneLabel}
+            <Icon name="check" /> {doneLabel}
           </motion.span>
         ) : (
           <motion.div
@@ -46,7 +50,13 @@ export function ActionButton({
             exit={{ scale: 0.8, opacity: 0 }}
             transition={{ duration: 0.15 }}
           >
-            <Button variant={variant} onClick={onClick} disabled={pending}>
+            <Button
+              variant={variant}
+              icon={icon}
+              sub={sub}
+              onClick={onClick}
+              disabled={pending}
+            >
               {pending ? "One moment" : label}
             </Button>
           </motion.div>
@@ -56,7 +66,7 @@ export function ActionButton({
       {error && (
         <p
           role="alert"
-          className="text-deep mt-3 max-w-sm rounded-2xl bg-white px-4 py-2.5 font-semibold"
+          className="bg-deep mt-3 max-w-sm rounded-[4px] px-4 py-2.5 font-semibold text-white"
         >
           {error}
         </p>
