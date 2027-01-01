@@ -6,8 +6,6 @@
 
 **Credits aren't money.** You can't buy them, you can't cash them out, and Ripple never charges anyone.
 
-![Home](docs/screenshots/home.png)
-
 ## What it does
 
 - **The campus.** The home page is a small 3D campus you walk around: a thumb stick on a phone, arrow keys on a computer, or tap where to go. Each person waiting stands where that help happens, such as the parking lot for rides. Walk up, help, and they follow you.
@@ -18,15 +16,6 @@
 - **Borrow less.** A what-if page built on GradBuddy. See below.
 - **Try it without an account.** **Try it as Maya** signs in as a made-up student. Her data resets on every demo sign-in.
 
-| Board | Borrow less |
-| --- | --- |
-| ![Board](docs/screenshots/board.png) | ![Borrow less](docs/screenshots/borrow-less.png) |
-
-| Profile | Ask for help |
-| --- | --- |
-| ![Profile](docs/screenshots/profile.png) | ![Ask for help](docs/screenshots/post-need.png) |
-
-<img src="docs/screenshots/mobile-home.png" alt="Home on a phone" width="260" /> <img src="docs/screenshots/mobile-board.png" alt="Board on a phone" width="260" />
 
 ## How GradBuddy fits
 
