@@ -2,6 +2,8 @@
 
 **One favor keeps going.** Ripple is a free campus favor exchange built for Cosmo Hacks 2026. Help a classmate and you earn credits. Spend them on help from anyone else on campus.
 
+**[Open Ripple](https://ripple-cosmohacks.vercel.app)** and press **Try it as Maya**. It works best on a phone.
+
 **Credits aren't money.** You can't buy them, you can't cash them out, and Ripple never charges anyone.
 
 ![Home](docs/screenshots/home.png)
