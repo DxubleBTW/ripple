@@ -90,7 +90,7 @@ export function Landing({ userId, name }: LandingProps) {
     <main id="main">
       <section
         data-stage
-        className="relative h-svh min-h-[34rem] overflow-clip bg-[#f2c69a]"
+        className="relative h-svh min-h-[34rem] overflow-clip bg-[#f2c69a] [--wash:var(--color-paper)]"
       >
         {flat ? (
           <ul className="wrap absolute inset-x-0 top-80 grid gap-3">
@@ -107,12 +107,12 @@ export function Landing({ userId, name }: LandingProps) {
             onFail={() => setFlat(true)}
           />
         )}
-        <div className="over">
+        <div className="over over-wash">
           <div data-head hidden={!!open} className="over-head">
-            <h1 className="display head-xl block-head">
+            <h1 className="display head-xl">
               {headline(helped, waiting.length)}
             </h1>
-            <p className="block-note flex items-center gap-3">
+            <p className="lead flex max-w-none items-center gap-3">
               {/* No scene, so nothing to walk around. */}
               <span aria-hidden hidden={flat} className="keys">
                 <kbd>↑</kbd>

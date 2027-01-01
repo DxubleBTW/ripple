@@ -1,7 +1,7 @@
 import "~/styles/globals.css";
 
 import { type Metadata, type Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
 
 import { Footer } from "~/app/_components/footer";
 import { Navbar } from "~/app/_components/navbar";
@@ -23,17 +23,22 @@ export const viewport: Viewport = {
   themeColor: "#14131a",
 };
 
-const archivo = Archivo({
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  axes: ["opsz"],
+  variable: "--font-bricolage",
+});
+
+const text = Hanken_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-hanken",
 });
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${display.variable} ${text.variable}`}>
       <body className="bg-paper text-ink min-h-dvh font-sans antialiased">
         <a
           href="#main"

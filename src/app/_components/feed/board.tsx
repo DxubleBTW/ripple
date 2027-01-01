@@ -240,26 +240,22 @@ export function Board({ currentUserId, start }: BoardProps) {
     <section
       data-stage
       aria-label="The board"
-      className="bg-ink relative h-svh min-h-[34rem] overflow-clip"
+      className="bg-sand relative h-svh min-h-[34rem] overflow-clip"
     >
       {ready && (
         <WorldView load={loadWall} scene={scene} onFail={() => setFlat(true)} />
       )}
       <div className="over">
         <div data-head hidden={!!open} className="over-head">
-          <h1 className="display head-xl block-head bg-crimson">
-            Take one off the wall
-          </h1>
+          <h1 className="display head-xl">Take one off the wall</h1>
         </div>
         {!ready && (
-          <div className="grid h-full place-items-center text-white">
+          <div className="grid h-full place-items-center">
             <Loading label="Pinning up notes" />
           </div>
         )}
         {ready && items.length === 0 && (
-          <div className="grid h-full place-items-center px-6 text-white">
-            {nothing}
-          </div>
+          <div className="grid h-full place-items-center px-6">{nothing}</div>
         )}
         <div data-foot className="over-foot">
           {ticket ?? (

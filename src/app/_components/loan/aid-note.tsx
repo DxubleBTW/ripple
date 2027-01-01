@@ -22,11 +22,11 @@ export function AidNote({ amount, collegeName }: AidNoteProps) {
   };
 
   return (
-    <div className="bg-crimson rounded-[5px] p-6 text-white md:p-9">
+    <div className="bg-white p-6 shadow-(--shadow-lift) md:p-9">
       <p className="leading-relaxed whitespace-pre-line select-text md:text-lg">
         {note}
       </p>
-      <Button variant="quiet" icon="check" onClick={copy} className="mt-6">
+      <Button icon="check" onClick={copy} className="mt-6">
         {state === "copied" ? "Copied" : "Copy this note"}
       </Button>
       <p role="status" className="mt-2 text-sm">

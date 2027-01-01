@@ -92,10 +92,12 @@ export class Block {
   }
 }
 
-/** The page's own typeface, for words painted inside a scene. */
+/** The headline typeface, for words painted inside a scene. */
 export const typeface = () => {
-  const family = getComputedStyle(document.body).fontFamily;
-  return (size: number, weight = 850) => `${weight} ${size}px ${family}`;
+  const family = getComputedStyle(document.body)
+    .getPropertyValue("--font-display")
+    .trim();
+  return (size: number, weight = 750) => `${weight} ${size}px ${family}`;
 };
 
 export function makeCanvas(width: number, height: number) {

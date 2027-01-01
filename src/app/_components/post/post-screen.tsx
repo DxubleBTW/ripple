@@ -124,7 +124,7 @@ export function PostScreen({ kind, name }: PostScreenProps) {
       >
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h1 className="display head-xl">{copy.heading}</h1>
-          <label className="bg-crimson relative mt-5 block rounded-[5px] p-5 text-white md:mt-7 md:p-7">
+          <label className="mt-5 block md:mt-8">
             <span className="sr-only">Title</span>
             <textarea
               rows={2}
@@ -132,15 +132,8 @@ export function PostScreen({ kind, name }: PostScreenProps) {
               maxLength={80}
               placeholder={copy.title}
               onChange={(e) => setTitle(e.target.value.replace(/\n/g, " "))}
-              className="display block w-full resize-none bg-transparent text-[1.75rem] leading-[1.1] outline-none placeholder:text-white placeholder:opacity-75 md:text-4xl"
+              className={`${fieldClass} field-title`}
             />
-            <svg
-              aria-hidden
-              viewBox="0 0 40 30"
-              className="text-crimson absolute top-[calc(100%-2px)] left-1/2 h-7 w-10 -translate-x-1/2"
-            >
-              <path d="M0 0h40L20 30Z" fill="currentColor" />
-            </svg>
           </label>
           <div className="relative mt-3 h-64 lg:h-[calc(100svh-31rem)] lg:min-h-72">
             <Lineup scene={scene} />
@@ -151,7 +144,7 @@ export function PostScreen({ kind, name }: PostScreenProps) {
           <Field label="Details">
             <textarea
               className={fieldClass}
-              rows={4}
+              rows={2}
               value={description}
               maxLength={500}
               placeholder={copy.details}
@@ -190,7 +183,7 @@ export function PostScreen({ kind, name }: PostScreenProps) {
               </Field>
             </div>
           )}
-          <details className="rounded-[4px] bg-white px-5 py-3">
+          <details>
             <summary className="min-h-11 content-center font-bold">
               What would this cost off campus?
             </summary>

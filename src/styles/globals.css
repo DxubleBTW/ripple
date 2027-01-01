@@ -18,7 +18,8 @@
   --color-dim: #5d4038;
   --color-amber: #f2c67c;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
 
   --ease-spring: cubic-bezier(0.2, 1.5, 0.4, 1);
   --ease-glide: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -48,22 +49,22 @@
 }
 
 @utility display {
-  font-stretch: 118%;
-  font-weight: 850;
+  font-family: var(--font-display);
+  font-weight: 750;
   letter-spacing: -0.035em;
-  line-height: 1;
+  line-height: 0.98;
   text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;
 }
 
 @utility head-xl {
-  font-size: clamp(2.1rem, 4.9vw, 4.2rem);
+  font-size: clamp(2.75rem, 5.6vw, 5rem);
 }
 
 @utility head-lg {
-  font-size: clamp(1.9rem, 3.8vw, 3.25rem);
-  line-height: 1.03;
+  font-size: clamp(2.1rem, 4vw, 3.5rem);
+  line-height: 1;
 }
 
 @utility head-md {
@@ -116,27 +117,13 @@
 }
 
 @layer components {
-  /* Headline: white words on ink blocks, one block per line. */
-  .block-head {
-    display: inline;
-    padding: 0.02em 0.2em 0.1em;
-    background: var(--color-ink);
-    color: var(--color-white);
-    line-height: 1.19;
-    text-wrap: wrap;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-
-  .block-note {
-    width: fit-content;
-    margin-top: 0.7rem;
-    padding: 0.5rem 0.8rem;
-    border-radius: 3px;
-    background: var(--color-white);
-    font-size: 1.0625rem;
-    font-weight: 600;
+  /* The line under a headline that floats over a scene. */
+  .lead {
+    margin-top: 0.6rem;
+    max-width: 30rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.3rem);
     line-height: 1.35;
+    text-wrap: balance;
   }
 
   /* Button: a slab with a thick edge. The edge slides open to show an icon. */
@@ -177,9 +164,9 @@
 
   .slab b {
     display: block;
-    font-size: 1.1875rem;
-    font-stretch: 115%;
-    font-weight: 850;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.1;
   }
@@ -284,7 +271,7 @@
     box-shadow:
       inset 0 -4px 0 var(--color-tan),
       0 10px 20px -12px rgb(77 16 28 / 0.5);
-    font-weight: 750;
+    font-weight: 650;
     line-height: 1.2;
     text-align: left;
     user-select: none;
@@ -398,9 +385,9 @@
   }
 
   .ticket-stub b {
-    font-size: 3.4rem;
-    font-stretch: 90%;
-    font-weight: 900;
+    font-family: var(--font-display);
+    font-size: 3.6rem;
+    font-weight: 750;
     letter-spacing: -0.05em;
     line-height: 0.95;
   }
@@ -435,8 +422,8 @@
     display: flex;
     align-items: stretch;
     border-radius: 3px;
-    background: var(--color-ink);
-    color: var(--color-white);
+    background: var(--color-white);
+    color: var(--color-ink);
     box-shadow: 0 8px 14px -6px rgb(40 8 16 / 0.6);
     pointer-events: auto;
     user-select: none;
@@ -464,12 +451,11 @@
     display: grid;
     place-items: center;
     width: 2.1rem;
-    border-radius: 3px 0 0 3px;
-    background: var(--color-crimson);
+    margin-right: -0.5rem;
+    color: var(--color-crimson);
   }
 
   .sign.offer i {
-    background: var(--color-amber);
     color: var(--color-ink);
   }
 
@@ -490,7 +476,7 @@
   }
 
   .sign b {
-    font-weight: 800;
+    font-weight: 700;
   }
 
   .sign small {
@@ -510,50 +496,66 @@
   .sign.on {
     z-index: 4;
     background: var(--color-crimson);
+    color: var(--color-white);
   }
 
   .sign.on i {
-    background: var(--color-ink);
     color: var(--color-white);
   }
 
   /* Forms */
   .field {
+    display: block;
     width: 100%;
-    min-height: 3.25rem;
-    padding: 0.65rem 0.9rem;
+    min-height: 3rem;
+    padding: 0.35rem 0;
     border: 0;
-    border-radius: 4px;
-    background: var(--color-white);
+    border-bottom: 2px solid var(--color-ink);
+    border-radius: 0;
+    background: transparent;
     color: var(--color-ink);
-    box-shadow:
-      inset 0 0 0 2px var(--color-tan),
-      inset 0 -5px 0 var(--color-tan);
+    font-size: 1.25rem;
     font-weight: 600;
-    transition: box-shadow 0.15s;
+    line-height: 1.4;
+    transition: border-color 0.15s;
+  }
+
+  textarea.field {
+    resize: none;
+    field-sizing: content;
   }
 
   .field::placeholder {
     color: var(--color-dim);
-    font-weight: 500;
-    opacity: 1;
+    font-weight: 400;
+    opacity: 0.85;
   }
 
   .field:hover {
-    box-shadow:
-      inset 0 0 0 2px var(--color-ink),
-      inset 0 -5px 0 var(--color-ink);
+    border-color: var(--color-crimson);
   }
 
   .field:focus-visible {
-    box-shadow:
-      inset 0 0 0 2px var(--color-crimson),
-      inset 0 -5px 0 var(--color-crimson);
+    border-color: var(--color-crimson);
     outline: none;
+    box-shadow: 0 2px 0 var(--color-crimson);
   }
 
   .field:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
+  }
+
+  .field-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .field-title::placeholder {
+    font-weight: 700;
+    opacity: 0.6;
   }
 
   .slider {
@@ -621,8 +623,33 @@
     pointer-events: none;
   }
 
+  /* A wash of the page color, only behind the words, where a scene is busy. */
+  .over-wash .over-head::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--top)) -65% -5.5rem calc(-1 * var(--side));
+    background: var(--wash, var(--color-sand));
+    opacity: 0.94;
+    mask-image:
+      linear-gradient(to top, transparent, #000 6rem),
+      linear-gradient(to left, transparent, #000 60%);
+    mask-composite: intersect;
+  }
+
+  /* Controls that sit on the tower on a phone. */
+  .over-low::after {
+    content: "";
+    position: absolute;
+    display: none;
+    inset: auto 0 0;
+    height: 17rem;
+    background: linear-gradient(to top, var(--color-sand) 62%, transparent);
+  }
+
   .over-head,
   .over-foot {
+    z-index: 1;
     position: absolute;
     left: var(--side);
     max-width: min(36rem, calc(100% - 2 * var(--side)));
@@ -698,10 +725,14 @@
       right: var(--side);
     }
 
-    .block-note {
-      margin-top: 0.5rem;
-      padding: 0.35rem 0.7rem;
-      font-size: 0.9375rem;
+    .over-wash .over-head::before {
+      inset-inline: calc(-1 * var(--side));
+      bottom: -4.5rem;
+      mask-image: linear-gradient(to top, transparent, #000 4.5rem);
+    }
+
+    .over-low::after {
+      display: block;
     }
 
     .ticket {
@@ -768,10 +799,10 @@
     left: 0;
     padding: 0.3rem 0.7rem 0.35rem;
     border-radius: 3px;
-    background: var(--color-ink);
-    color: var(--color-white);
-    box-shadow: inset 5px 0 0 var(--color-crimson);
-    font-weight: 800;
+    background: var(--color-white);
+    color: var(--color-ink);
+    box-shadow: 0 8px 14px -6px rgb(40 8 16 / 0.6);
+    font-weight: 700;
     line-height: 1.25;
     white-space: nowrap;
     cursor: pointer;

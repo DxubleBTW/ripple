@@ -16,7 +16,7 @@ export async function Navbar() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center gap-2.5 px-(--side) py-3.5 *:pointer-events-auto">
       <Link
         href="/"
-        className="bg-ink flex h-[2.9rem] items-center rounded-[4px] pr-6 pb-1 pl-3.5 text-[1.7rem] leading-none font-black tracking-[-0.05em] text-white [font-stretch:125%] shadow-[inset_-0.5rem_0_0_var(--color-crimson)] transition-transform duration-200 ease-(--ease-spring) hover:-translate-y-0.5 active:translate-y-0.5"
+        className="bg-ink font-display flex h-[2.9rem] items-center rounded-[4px] pr-6 pb-1 pl-3.5 text-[1.85rem] leading-none font-extrabold tracking-[-0.05em] text-white shadow-[inset_-0.5rem_0_0_var(--color-crimson)] transition-transform duration-200 ease-(--ease-spring) hover:-translate-y-0.5 active:translate-y-0.5"
       >
         ripple
       </Link>

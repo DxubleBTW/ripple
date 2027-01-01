@@ -29,7 +29,7 @@ export function Ticket({ item, currentUserId, onDone, onClose }: TicketProps) {
         <p className="text-deep flex min-h-10 items-center gap-2.5 pr-12 leading-tight font-semibold">
           <Icon category={item.category} />
           <span>
-            <b className="font-extrabold">{firstName(item.ownerName)}</b>{" "}
+            <b className="font-bold">{firstName(item.ownerName)}</b>{" "}
             {askLine(item)}
           </span>
         </p>

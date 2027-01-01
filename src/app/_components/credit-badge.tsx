@@ -16,7 +16,7 @@ export function CreditBadge() {
         initial={{ y: -8, scale: 1.2 }}
         animate={{ y: 0, scale: 1 }}
         transition={{ type: "spring", stiffness: 380, damping: 14 }}
-        className="bg-crimson grid h-full min-w-[2.9rem] place-items-center px-2 text-xl font-black text-white tabular-nums shadow-[inset_0_-4px_0_var(--color-deep)]"
+        className="bg-crimson font-display grid h-full min-w-[2.9rem] place-items-center px-2 text-xl font-extrabold text-white tabular-nums shadow-[inset_0_-4px_0_var(--color-deep)]"
       >
         {isPending || isError ? (
           <span>{isError ? "?" : "…"}</span>

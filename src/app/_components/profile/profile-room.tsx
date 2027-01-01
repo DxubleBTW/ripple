@@ -6,6 +6,7 @@ import type { RoomProps } from "~/app/_components/scene/room-world";
 import { WorldView } from "~/app/_components/scene/world-view";
 import { ButtonLink } from "~/app/_components/ui/button";
 import { Icon } from "~/app/_components/ui/icons";
+import { cn } from "~/lib/cn";
 import type { Keepsake } from "~/lib/keepsakes";
 import { lookOf } from "~/lib/looks";
 
@@ -66,19 +67,22 @@ export function ProfileRoom({ name, balance, things }: ProfileRoomProps) {
   return (
     <section
       data-stage
-      className="bg-sand relative h-svh min-h-[34rem] overflow-clip"
+      className={cn(
+        "relative h-svh min-h-[34rem] overflow-clip",
+        dark ? "bg-ink text-white [--wash:var(--color-ink)]" : "bg-sand",
+      )}
     >
       <WorldView load={loadRoom} scene={scene} />
-      <div className="over">
+      <div className="over over-wash">
         <div data-head className="over-head">
-          <h1 className="display head-xl block-head">
+          <h1 className="display head-xl">
             {things.length > 0
               ? "Your room, full of favors"
               : "Your room, waiting for favors"}
           </h1>
-          <p className="block-note">
+          <p className="lead">
             {things.length > 0
-              ? "Each one left something. Tap it, or move it."
+              ? "Tap one to see who helped."
               : "Get help, and something lands here."}
           </p>
         </div>

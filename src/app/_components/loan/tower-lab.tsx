@@ -124,9 +124,9 @@ export function TowerLab({
           className="bg-sand sticky top-0 h-svh min-h-[34rem] overflow-clip"
         >
           <WorldView load={loadDescent} scene={scene} />
-          <div className="over">
+          <div className={atTop ? "over over-low" : "over"}>
             <div className="over-head">
-              <h1 className="display head-xl block-head">
+              <h1 className="display head-xl">
                 {level === "ground" ? (
                   "Back on campus"
                 ) : level === "riding" ? (
@@ -142,7 +142,7 @@ export function TowerLab({
                   "Standing on a loan"
                 )}
               </h1>
-              <p className="block-note max-w-sm">{note}</p>
+              <p className="lead">{note}</p>
             </div>
 
             <div className="over-foot">
@@ -180,10 +180,10 @@ export function TowerLab({
                     ))}
                   </div>
                 </fieldset>
-                <div className="mt-2 grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 rounded-[4px] bg-white px-3.5">
+                <div className="mt-2 grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3">
                   <label htmlFor={sliderId} className="font-bold">
                     For{" "}
-                    <span className="text-xl font-black tabular-nums">
+                    <span className="font-display text-2xl font-bold tabular-nums">
                       {terms}
                     </span>{" "}
                     {terms === 1 ? "term" : "terms"}
@@ -200,7 +200,7 @@ export function TowerLab({
                     }
                   />
                 </div>
-                <p className="mt-2 rounded-[4px] bg-white px-3.5 py-1.5 text-sm font-semibold">
+                <p className="text-sm font-medium">
                   Ripple never charges you or pays your loan.
                 </p>
               </div>
@@ -230,7 +230,7 @@ export function TowerLab({
             </details>
           </div>
           {past && past.total > 0 && (
-            <div className="bg-sand self-start rounded-[5px] p-6">
+            <div className="self-start">
               <h3 className="display head-md">Classmates already covered</h3>
               <ul className="mt-2 text-lg">
                 {past.favors.map((favor) => (

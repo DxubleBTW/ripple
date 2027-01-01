@@ -9,7 +9,7 @@
 ## What it does
 
 - **The campus.** The home page is a small 3D campus you walk around: a thumb stick on a phone, arrow keys on a computer, or tap where to go. Each person waiting stands where that help happens, such as the parking lot for rides. Walk up, help, and they follow you.
-- **The wall.** The board is a pin-up wall. White notes need help, amber notes offer it. Open one and answer it to tear off its credits. The same posts also come as a list.
+- **The wall.** The board is a pin-up wall. Notes with a crimson band need help, notes with an ink band offer it. Open one and answer it to tear off its credits. The same posts also come as a list.
 - **Needs and offers.** Ask for help or offer it: tutoring, rides, textbooks, notes and anything else. Filter by kind or category.
 - **Credits that are held until help happens.** Posting a need sets its credits aside. A helper presses **I got you**, and the poster confirms afterwards, which moves the credits. Cancelling an open need returns them all.
 - **Your room.** Your profile is a dorm room that fills with things left by favors. Below it, a list shows every credit you earned, spent and have on hold.

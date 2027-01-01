@@ -40,7 +40,7 @@ export function ActionButton({
             initial={{ scale: 0.6, rotate: -6, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 400, damping: 16 }}
-            className="bg-ink inline-flex min-h-[3.5rem] items-center gap-2.5 rounded-[4px] px-5 text-lg font-extrabold text-white"
+            className="bg-ink font-display inline-flex min-h-[3.5rem] items-center gap-2.5 rounded-[4px] px-5 text-lg font-bold text-white"
           >
             <Icon name="check" /> {doneLabel}
           </motion.span>

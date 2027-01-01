@@ -17,7 +17,7 @@ Maya is a made-up economics student at UT Austin with 12 credits and a family in
 | --- | --- | --- |
 | 0:00 | Home. Walk up to Lena by the dorms, then close her ticket. | "I'm in the college division. This is Ripple. You help one classmate, and that favor keeps going across campus." |
 | 0:15 | Scroll down to "Credits aren't money". | "I give someone a ride and get their credits. I spend them on a tutor who never owed me anything. Credits aren't money. You can't buy them or cash them out, and Ripple is free." |
-| 0:35 | **Try it as Maya**. The board. | "Every note is a post. White ones need help, amber ones offer it." |
+| 0:35 | **Try it as Maya**. The board. | "Every note is a post. Red ones need help, black ones offer it." |
 | 0:45 | Open "Ride to the airport Friday" and press **I got you**. The count goes from 12 to 17. | "I claim Priya's airport ride. Between real students, the credits move only after the person you helped confirms." |
 | 1:00 | **Ask**. Type in the speech bubble and pick a kind of help, so Maya changes what she carries. Post it. | "Asking works the same way. My credits are held until help happens, and I get them back if I cancel." |
 | 1:15 | **Borrow less**. Pick two favors, then press **See how far down**. | "Students borrow for things a classmate could lend them. GradBuddy plans Maya's loan, and she stands on every day of paying it back. Say someone lends her the textbook. If she also borrows that much less, she comes down." |

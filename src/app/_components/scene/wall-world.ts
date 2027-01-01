@@ -25,11 +25,11 @@ export type WallProps = {
   onOpen: (key: string | null) => void;
 };
 
-const FELT = { base: "#1d1a24", threads: ["#15131b", "#2a2533", "#231f2c"] };
-// Needs are off-white paper. Offers are on amber, so you can tell from afar.
+const FELT = { base: "#ead9c4", threads: ["#e6d4bd", "#eddecb", "#e8d6c0"] };
+// The same paper for everyone. Crimson needs help, ink offers it.
 const PAPER = {
   need: { back: "#fff8ee", band: "#c92a42", pin: "#c92a42" },
-  offer: { back: "#f2c67c", band: "#14131a", pin: "#fff8ee" },
+  offer: { back: "#fff8ee", band: "#14131a", pin: "#14131a" },
 } as const;
 
 function paint(note: Note) {
@@ -39,14 +39,13 @@ function paint(note: Note) {
   pen.fillStyle = back;
   pen.fillRect(0, 0, 512, 560);
   pen.fillStyle = band;
-  if (note.kind === "need") pen.fillRect(0, 0, 512, 124);
-  else pen.fillRect(32, 112, 448, 8);
+  pen.fillRect(0, 0, 512, 124);
   pen.textBaseline = "middle";
-  pen.font = font(40, 800);
-  pen.fillStyle = note.kind === "need" ? "#fff8ee" : "#14131a";
+  pen.font = font(44, 650);
+  pen.fillStyle = back;
   pen.fillText(note.who, 32, 80, 448);
   pen.fillStyle = "#14131a";
-  pen.font = font(56);
+  pen.font = font(60, 700);
   let y = 186;
   let line = "";
   const lines: string[] = [];
@@ -112,7 +111,7 @@ const grid = (used: number[][], wide: number, high: number, columns: number) =>
     ),
   );
 
-/** Every post as paper pinned to a dark wall. Slide it, flick it, open it. */
+/** Every post as paper pinned to a wall. Slide it, flick it, open it. */
 export const createWall: MakeWorld<WallProps> = (host, first) => {
   const stage = new Stage(host, {
     reach: 9,
@@ -122,22 +121,33 @@ export const createWall: MakeWorld<WallProps> = (host, first) => {
     fill: 0.52,
   });
   stage.setMood(0.3);
+  const cloth = felt();
   const wall = new T.Mesh(
     new T.PlaneGeometry(70, 70),
-    new T.MeshStandardMaterial({ map: felt(), roughness: 1 }),
+    new T.MeshStandardMaterial({
+      map: cloth,
+      emissiveMap: cloth,
+      emissive: "#dfe6ff",
+      emissiveIntensity: 0.2,
+      roughness: 1,
+    }),
   );
   wall.receiveShadow = true;
   stage.scene.add(wall);
   const pin = new T.SphereGeometry(0.1, 16, 12);
 
   const make = (note: Note, index: number) => {
+    const face = paint(note);
     const group = new T.Group();
     const sheet = new T.PlaneGeometry(2.1, 2.3, 10, 12);
     sheet.translate(0, -1.02, 0);
     const paper = new T.Mesh(
       sheet,
       new T.MeshStandardMaterial({
-        map: paint(note),
+        map: face,
+        emissiveMap: face,
+        emissive: "#ffffff",
+        emissiveIntensity: 0.22,
         side: T.DoubleSide,
         roughness: 0.9,
       }),
