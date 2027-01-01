@@ -78,7 +78,10 @@ export function TowerLab({
       </div>
 
       <div className="bg-ink sticky top-0 z-10 max-lg:-mx-[clamp(1.125rem,4vw,3.5rem)] max-lg:mt-2 max-lg:h-[40svh] max-lg:min-h-72 lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mt-32 lg:h-svh">
-        <Tower scene={scene} className="bottom-20 lg:bottom-32 lg:mask-r-from-85%" />
+        <Tower
+          scene={scene}
+          className="bottom-20 lg:bottom-32 lg:mask-r-from-85%"
+        />
         <div className="from-ink pointer-events-none absolute inset-x-0 bottom-20 h-20 bg-linear-to-t to-transparent lg:bottom-32 lg:h-40" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 px-[clamp(1.125rem,4vw,3.5rem)] pb-3 lg:px-0 lg:pb-10">
           <p className="display text-steel text-5xl tabular-nums lg:text-7xl">
