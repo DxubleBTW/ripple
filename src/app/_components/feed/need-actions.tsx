@@ -6,37 +6,6 @@ import { api } from "~/trpc/react";
 
 type IdProps = { id: string };
 
-export function ClaimNeedButton({
-  id,
-  credits,
-}: IdProps & { credits: number }) {
-  const refresh = useRefresh();
-  const claim = api.need.claim.useMutation({
-    onSuccess: () => refresh.all(),
-    onError: () => void refresh.lists(),
-  });
-
-  const settled = claim.data?.settled === true;
-
-  return (
-    <ActionButton
-      label="I got you"
-      doneLabel={settled ? `+${credits} credits` : "You are on it"}
-      pending={claim.isPending}
-      done={claim.isSuccess}
-      error={claim.error?.message}
-      note={
-        claim.data && !settled
-          ? claim.data.contact
-            ? `Contact: ${claim.data.contact}`
-            : "The poster confirms once you help."
-          : undefined
-      }
-      onClick={() => claim.mutate({ id })}
-    />
-  );
-}
-
 export function ConfirmNeedButton({
   id,
   helper,

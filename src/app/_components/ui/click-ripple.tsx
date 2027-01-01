@@ -31,7 +31,7 @@ export function ClickRipple() {
       {rings.map((ring) => (
         <span
           key={ring.id}
-          className="animate-click absolute size-14 rounded-full border-2 border-purple-500/70"
+          className="animate-click border-violet-ground/70 absolute size-14 rounded-full border-2"
           style={{ left: ring.x - 28, top: ring.y - 28 }}
         />
       ))}

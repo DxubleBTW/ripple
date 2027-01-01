@@ -19,14 +19,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#12061f",
+  themeColor: "#6b35dc",
 };
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-bricolage",
 });
 
 export default function RootLayout({
@@ -34,10 +34,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${geist.variable} ${display.variable}`}>
-      <body className="text-ink min-h-dvh bg-[#faf7ff] pb-24 font-sans antialiased md:pb-0">
+      <body className="text-ink bg-lilac leading-body min-h-dvh font-sans antialiased">
         <a
           href="#main"
-          className="focus:bg-ink sr-only z-[60] rounded-full px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="focus:bg-ink px-cozy py-tight sr-only z-[60] rounded-full text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Skip to content
         </a>

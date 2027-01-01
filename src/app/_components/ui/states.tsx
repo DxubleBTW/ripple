@@ -12,7 +12,7 @@ export function SkeletonList({
     <ul
       aria-busy="true"
       aria-label="Loading"
-      className={cn("grid gap-4", className)}
+      className={cn("gap-cozy grid", className)}
     >
       {Array.from({ length: count }, (_, i) => (
         <li key={i} className="skeleton h-44 rounded-3xl" />
@@ -30,15 +30,11 @@ type EmptyStateProps = {
 
 export function EmptyState({ title, body, href, cta }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center rounded-3xl border border-dashed border-purple-300 bg-white/60 px-6 py-14 text-center">
-      <div aria-hidden className="relative mb-5 size-14">
-        <span className="animate-ring absolute inset-0 rounded-full border-2 border-purple-400" />
-        <span className="absolute inset-3 rounded-full bg-purple-600" />
-      </div>
-      <p className="font-display text-2xl font-bold">{title}</p>
-      <p className="mt-1 max-w-sm text-sm text-purple-950/75">{body}</p>
+    <div className="border-ink/50 text-ink px-roomy py-section flex flex-col items-center rounded-[2rem] border-2 border-dashed text-center">
+      <p className="font-display text-3xl font-extrabold">{title}</p>
+      <p className="mt-tight max-w-sm text-base">{body}</p>
       {href && cta && (
-        <ButtonLink href={href} className="mt-6">
+        <ButtonLink href={href} className="mt-roomy">
           {cta}
         </ButtonLink>
       )}
@@ -55,13 +51,11 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center rounded-3xl border border-fuchsia-200 bg-fuchsia-50 px-6 py-12 text-center"
+      className="bg-debt-tint px-roomy py-section flex flex-col items-center rounded-[2rem] text-center"
     >
-      <p className="font-display text-xl font-bold text-fuchsia-900">
-        {message}
-      </p>
+      <p className="font-display text-debt-deep text-xl font-bold">{message}</p>
       {onRetry && (
-        <Button variant="dark" onClick={onRetry} className="mt-5">
+        <Button variant="dark" onClick={onRetry} className="mt-gutter">
           Try again
         </Button>
       )}

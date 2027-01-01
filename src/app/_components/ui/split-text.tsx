@@ -12,9 +12,9 @@ export function SplitText({ text, className, delay = 0 }: SplitTextProps) {
   const words = text.split(" ");
 
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
       {words.map((word, index) => (
-        <span key={`${word}-${index}`} aria-hidden>
+        <span key={`${word}-${index}`}>
           <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
             <motion.span
               className="inline-block"

@@ -7,39 +7,41 @@ import { usePathname } from "next/navigation";
 import { cn } from "~/lib/cn";
 
 const LINKS = [
-  { href: "/", label: "Board" },
-  { href: "/aid-gap", label: "Aid gap" },
-  { href: "/profile", label: "Profile" },
+  { href: "/#board", page: "/", label: "Board" },
+  { href: "/aid-gap", page: "/aid-gap", label: "Aid gap" },
+  { href: "/profile", page: "/profile", label: "Profile" },
 ];
 
-export function NavLinks({
-  layoutId,
-  className,
-}: {
+type NavLinksProps = {
   layoutId: string;
+  onDark?: boolean;
   className?: string;
-}) {
+};
+
+export function NavLinks({ layoutId, onDark, className }: NavLinksProps) {
   const pathname = usePathname();
+  const idle = onDark
+    ? "text-white hover:bg-white/15"
+    : "text-ink hover:bg-haze";
 
   return (
-    <ul className={cn("flex items-center gap-1", className)}>
+    <ul className={cn("gap-hair items-center", className)}>
       {LINKS.map((link) => {
-        const active = link.href === pathname;
+        const active = link.page === pathname;
         return (
-          <li key={link.href}>
+          <li key={link.page}>
             <Link
               href={link.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "relative block rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-300",
-                active
-                  ? "text-white"
-                  : "text-purple-950/70 hover:text-purple-700",
+                "ease-spring px-cozy relative flex min-h-11 items-center rounded-full text-base font-semibold transition-transform duration-[120ms] active:scale-95",
+                active ? "text-ink hover:underline" : idle,
               )}
             >
               {active && (
                 <motion.span
                   layoutId={layoutId}
-                  className="bg-ink absolute inset-0 rounded-full"
+                  className="bg-coin absolute inset-0 rounded-full"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}

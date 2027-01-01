@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 
 import { Arrow, Button } from "~/app/_components/ui/button";
+import { CardPreview } from "~/app/_components/post/card-preview";
 import { CreditStepper } from "~/app/_components/post/credit-stepper";
 import { CategoryChips } from "~/app/_components/post/category-chips";
 import { Field, fieldClass } from "~/app/_components/ui/field";
@@ -12,6 +13,18 @@ import { DATE_ONLY } from "~/lib/aid-form";
 import { postSchema, type PostInput } from "~/lib/schemas";
 
 export type PostExtras = { neededBy: Date | null; contact: string | null };
+
+const SAMPLES = {
+  need: {
+    title: "Calc II study session before Friday",
+    details:
+      "What, where, when. The more specific, the faster someone says yes.",
+  },
+  offer: {
+    title: "Airport rides on Friday afternoons",
+    details: "What you can do, when you are free, and where to meet.",
+  },
+};
 
 type PostFormProps = {
   submitLabel: string;
@@ -68,81 +81,94 @@ export function PostForm({
   };
 
   const error = validationError ?? serverError;
+  const samples = withNeedFields ? SAMPLES.need : SAMPLES.offer;
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-[2rem] border border-purple-100 bg-white p-6 shadow-xl shadow-purple-500/10 md:p-9"
+      className="surface-elevated gap-roomy p-gutter md:p-panel lg:gap-panel grid rounded-[2rem] lg:grid-cols-[1.4fr_1fr] lg:items-start"
     >
-      <Field label="Title">
-        <input
-          className={fieldClass}
-          value={title}
-          maxLength={80}
-          placeholder="Calc II study session before Friday"
-          onChange={(e) => setTitle(e.target.value)}
+      <div className="space-y-roomy min-w-0">
+        <Field label="Title">
+          <input
+            className={fieldClass}
+            value={title}
+            maxLength={80}
+            placeholder={samples.title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </Field>
+
+        <Field label="Details">
+          <textarea
+            className={fieldClass}
+            rows={4}
+            value={description}
+            maxLength={500}
+            placeholder={samples.details}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </Field>
+
+        <Field label="Category" group>
+          <CategoryChips value={category} onChange={setCategory} />
+        </Field>
+
+        <Field label="Credit cost" hint={creditHint} group>
+          <CreditStepper
+            value={credits}
+            onChange={setCredits}
+            max={maxCredits}
+          />
+        </Field>
+
+        {withNeedFields && (
+          <div className="gap-gutter grid sm:grid-cols-2">
+            <Field label="Needed by" hint="Optional">
+              <input
+                type="date"
+                className={fieldClass}
+                value={neededBy}
+                onChange={(e) => setNeededBy(e.target.value)}
+              />
+            </Field>
+            <Field label="How to reach you" hint="Helper only">
+              <input
+                className={fieldClass}
+                value={contact}
+                maxLength={120}
+                placeholder="Library 2nd floor, or your email"
+                onChange={(e) => setContact(e.target.value)}
+              />
+            </Field>
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-gutter min-w-0 lg:sticky lg:top-24">
+        <CardPreview
+          kind={withNeedFields ? "need" : "offer"}
+          title={title}
+          category={category}
+          credits={credits}
+          neededBy={neededBy}
         />
-      </Field>
 
-      <Field label="Details">
-        <textarea
-          className={fieldClass}
-          rows={4}
-          value={description}
-          maxLength={500}
-          placeholder="What, where, when. The more specific, the faster someone says yes."
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </Field>
+        {error && (
+          <motion.p
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            role="alert"
+            className="bg-debt-tint text-debt-deep px-cozy py-snug rounded-2xl text-base font-medium"
+          >
+            {error}
+          </motion.p>
+        )}
 
-      <Field label="Category" group>
-        <CategoryChips value={category} onChange={setCategory} />
-      </Field>
-
-      <Field label="Credit cost" hint={creditHint} group>
-        <CreditStepper value={credits} onChange={setCredits} max={maxCredits} />
-      </Field>
-
-      {withNeedFields && (
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Needed by" hint="Optional">
-            <input
-              type="date"
-              className={fieldClass}
-              value={neededBy}
-              onChange={(e) => setNeededBy(e.target.value)}
-            />
-          </Field>
-          <Field label="How to reach you" hint="Shown to your helper only">
-            <input
-              className={fieldClass}
-              value={contact}
-              maxLength={120}
-              placeholder="Library 2nd floor, or your email"
-              onChange={(e) => setContact(e.target.value)}
-            />
-          </Field>
-        </div>
-      )}
-
-      {error && (
-        <motion.p
-          initial={{ opacity: 0, x: -8 }}
-          animate={{ opacity: 1, x: 0 }}
-          role="alert"
-          className="rounded-2xl bg-fuchsia-50 px-4 py-3 text-sm font-medium text-fuchsia-800"
-        >
-          {error}
-        </motion.p>
-      )}
-
-      <Button
-        type="submit"
-        disabled={isPending}
-        className="w-full py-4 text-base"
-      >
-        {isPending ? "Posting…" : submitLabel} {!isPending && <Arrow />}
-      </Button>
+        <Button type="submit" disabled={isPending} size="lg" className="w-full">
+          {isPending ? "Posting" : submitLabel} {!isPending && <Arrow />}
+        </Button>
+      </div>
     </form>
   );
 }

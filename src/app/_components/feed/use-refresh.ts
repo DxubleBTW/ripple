@@ -19,15 +19,10 @@ export function useRefresh() {
     ]);
 
   return {
-    money,
     lists,
     all: () => {
       money();
       return lists();
-    },
-    afterDelay: (ms: number) => {
-      money();
-      window.setTimeout(() => void lists(), ms);
     },
   };
 }

@@ -20,7 +20,7 @@ export type Sort = (typeof SORTS)[number];
 
 export const SORT_LABELS: Record<Sort, string> = {
   newest: "Newest",
-  urgent: "Most urgent",
+  urgent: "Urgent",
   credits: "Most credits",
 };
 
@@ -65,6 +65,28 @@ export function sortItems(items: FeedItem[], sort: Sort, today = new Date()) {
     );
   }
   return copy.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+export const creditCount = (credits: number) =>
+  `${credits} ${credits === 1 ? "credit" : "credits"}`;
+
+export const itemKey = (item: FeedItem) => `${item.kind}-${item.id}`;
+
+export function beforeGap(
+  items: FeedItem[],
+  gapDate: Date | null,
+  userId: string | null,
+  today = new Date(),
+) {
+  if (!gapDate) return [];
+  const cutoff = storedCalendarDay(gapDate);
+  return items.filter((item) => {
+    if (item.kind !== "need" || item.ownerId === userId) return false;
+    if (item.claimedById && item.claimedById !== userId) return false;
+    const days = daysLeft(item.neededBy, today);
+    if (days === null) return false;
+    return localCalendarDay(today) + days * DAY_MS <= cutoff;
+  });
 }
 
 export function pickEarners<T extends FeedItem>(

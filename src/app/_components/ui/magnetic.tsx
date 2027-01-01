@@ -3,6 +3,7 @@
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useRef } from "react";
 
+import { useCalm } from "~/app/_components/ui/use-calm";
 import { cn } from "~/lib/cn";
 
 type MagneticProps = {
@@ -19,6 +20,7 @@ export function Magnetic({
   className,
 }: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const calm = useCalm();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, spring);
@@ -26,7 +28,7 @@ export function Magnetic({
 
   const handleMove = (event: React.PointerEvent) => {
     const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (!rect || calm || event.pointerType !== "mouse") return;
     x.set((event.clientX - (rect.left + rect.width / 2)) * strength);
     y.set((event.clientY - (rect.top + rect.height / 2)) * strength);
   };

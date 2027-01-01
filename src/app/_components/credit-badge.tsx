@@ -1,5 +1,6 @@
 "use client";
 
+import { Coin } from "~/app/_components/ui/coins";
 import { CountUp } from "~/app/_components/ui/count-up";
 import { api } from "~/trpc/react";
 
@@ -8,19 +9,16 @@ export function CreditBadge() {
 
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full bg-purple-100 px-3 py-2 text-sm font-bold text-purple-900"
+      className="text-ink gap-tight inline-flex items-center text-lg font-bold tabular-nums"
       title="Your credit balance"
     >
-      <span aria-hidden className="relative flex size-2.5">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-purple-500 opacity-70" />
-        <span className="relative inline-flex size-2.5 rounded-full bg-purple-600" />
-      </span>
+      <Coin />
       {isPending || isError ? (
-        <span>{isError ? "–" : "…"}</span>
+        <span>{isError ? "?" : "..."}</span>
       ) : (
         <CountUp value={data} duration={0.8} />
       )}
-      <span className="hidden font-medium text-purple-900/75 sm:inline">
+      <span className="sr-only text-base font-medium sm:not-sr-only">
         credits
       </span>
     </span>

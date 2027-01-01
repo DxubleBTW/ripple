@@ -12,7 +12,6 @@ type ToggleGroupProps<T extends string> = {
   onChange: (value: T) => void;
   layoutId: string;
   label: string;
-  className?: string;
 };
 
 export function ToggleGroup<T extends string>({
@@ -21,16 +20,12 @@ export function ToggleGroup<T extends string>({
   onChange,
   layoutId,
   label,
-  className,
 }: ToggleGroupProps<T>) {
   return (
     <div
       role="group"
       aria-label={label}
-      className={cn(
-        "flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-full border border-purple-200 bg-white p-1",
-        className,
-      )}
+      className="scroll-row -mx-gutter gap-tight px-gutter py-tight flex md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
     >
       {options.map((option) => {
         const active = option.id === value;
@@ -41,16 +36,16 @@ export function ToggleGroup<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.id)}
             className={cn(
-              "relative shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors duration-300",
+              "ease-spring px-cozy relative min-h-11 shrink-0 rounded-full text-base font-semibold transition-transform duration-[120ms] active:scale-95",
               active
                 ? "text-white"
-                : "text-purple-900/80 hover:text-purple-700",
+                : "text-ink hover:shadow-base bg-white/60 hover:bg-white",
             )}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-full bg-purple-700 shadow-md shadow-purple-700/30"
+                className="bg-ink absolute inset-0 rounded-full"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}

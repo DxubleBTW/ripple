@@ -87,9 +87,9 @@ export function AidGapForm({ initial }: AidGapFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-[2rem] border border-purple-100 bg-white p-6 shadow-xl shadow-purple-500/10 md:p-9"
+      className="surface-elevated space-y-roomy p-gutter md:p-panel rounded-[2rem]"
     >
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="gap-gutter grid sm:grid-cols-2">
         <Field label="Aid disbursement date">
           <input
             type="date"
@@ -133,12 +133,12 @@ export function AidGapForm({ initial }: AidGapFormProps) {
         </Field>
       </div>
 
-      <div className="border-t border-purple-100 pt-6">
-        <p className="mb-5 text-sm text-purple-950/80">
+      <div className="border-veil pt-roomy border-t">
+        <p className="text-ink/80 mb-gutter text-base">
           GradBuddy needs your school and family income to build a repayment
           plan.
         </p>
-        <div className="space-y-5">
+        <div className="space-y-gutter">
           <CollegePicker value={values} onChange={handleCollege} />
           <Field label="Family income" hint="USD per year">
             <input
@@ -151,8 +151,8 @@ export function AidGapForm({ initial }: AidGapFormProps) {
               onChange={set("familyIncome")}
             />
           </Field>
-          <div className="rounded-2xl bg-purple-50 p-4">
-            <p className="text-sm text-purple-950/80">
+          <div className="surface-base p-cozy rounded-2xl">
+            <p className="text-ink/80 text-base">
               Not sure what your bill is? GradBuddy prices tuition, housing and
               aid for your school and major. We turn that into a term bill and
               weekly living costs you can edit.
@@ -160,7 +160,7 @@ export function AidGapForm({ initial }: AidGapFormProps) {
             <Button
               type="button"
               variant="outline"
-              className="mt-3"
+              className="mt-snug"
               disabled={!canEstimate || estimate.isPending}
               onClick={runEstimate}
             >
@@ -177,7 +177,7 @@ export function AidGapForm({ initial }: AidGapFormProps) {
       {error && (
         <p
           role="alert"
-          className="rounded-2xl bg-fuchsia-50 px-4 py-3 text-sm font-medium text-fuchsia-800"
+          className="bg-debt-tint text-debt-deep px-cozy py-snug rounded-2xl text-base font-medium"
         >
           {error}
         </p>
@@ -186,9 +186,10 @@ export function AidGapForm({ initial }: AidGapFormProps) {
       <Button
         type="submit"
         disabled={save.isPending}
-        className="w-full py-4 text-base"
+        size="lg"
+        className="w-full"
       >
-        {save.isPending ? "Asking GradBuddy…" : "Compute my gap"}{" "}
+        {save.isPending ? "Asking GradBuddy" : "Show my gap"}{" "}
         {!save.isPending && <Arrow />}
       </Button>
     </form>

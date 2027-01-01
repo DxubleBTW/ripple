@@ -4,7 +4,12 @@ import { motion } from "motion/react";
 import { useRef } from "react";
 
 import { nextIndex } from "~/app/_components/ui/roving";
-import { CATEGORIES, CATEGORY_LABELS, type Category } from "~/lib/categories";
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  categoryTone,
+  type Category,
+} from "~/lib/categories";
 import { cn } from "~/lib/cn";
 
 type CategoryChipsProps = {
@@ -29,10 +34,11 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
     <div
       role="radiogroup"
       aria-label="Category"
-      className="flex flex-wrap gap-2"
+      className="gap-tight flex flex-wrap"
     >
       {CATEGORIES.map((category, index) => {
         const active = category === value;
+        const tone = categoryTone(category);
         return (
           <motion.button
             key={category}
@@ -47,16 +53,14 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
             onClick={() => onChange(category)}
             onKeyDown={(event) => handleKey(event, index)}
             className={cn(
-              "relative rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors duration-300",
-              active
-                ? "border-transparent text-white"
-                : "border-purple-300 text-purple-900/80 hover:border-purple-500",
+              "hover:shadow-elevated px-cozy relative min-h-11 rounded-full text-base font-semibold",
+              active ? "text-white" : cn(tone.tint, tone.ink),
             )}
           >
             {active && (
               <motion.span
                 layoutId="category-chip"
-                className="absolute inset-0 rounded-full bg-purple-700"
+                className={cn("absolute inset-0 rounded-full", tone.solid)}
                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
               />
             )}

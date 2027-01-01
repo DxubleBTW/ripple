@@ -3,30 +3,41 @@ import Link from "next/link";
 import { ArrowIcon } from "~/app/_components/ui/icons";
 import { cn } from "~/lib/cn";
 
-export type ButtonVariant = "solid" | "light" | "outline" | "dark";
+export type ButtonVariant = "solid" | "light" | "outline" | "dark" | "coin";
 type Variant = ButtonVariant;
+type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  solid:
-    "bg-purple-600 text-white before:bg-ink shadow-lg shadow-purple-600/30",
-  light: "bg-white text-purple-800 before:bg-purple-200",
-  outline:
-    "border border-purple-300 bg-white/60 text-purple-800 before:bg-purple-100",
-  dark: "bg-ink text-white before:bg-purple-600",
+  solid: "bg-violet-ground text-white shadow-base before:bg-ink",
+  light: "bg-white text-ink shadow-base before:bg-veil",
+  outline: "border-2 border-ink/70 text-ink before:bg-white/70",
+  dark: "bg-ink text-white shadow-base before:bg-violet-deep",
+  coin: "bg-coin text-ink shadow-base before:bg-white",
 };
 
-export const buttonClass = (variant: Variant = "solid", className?: string) =>
+const sizes: Record<Size, string> = {
+  sm: "min-h-11 px-cozy py-tight",
+  md: "min-h-11 px-roomy py-tight",
+  lg: "min-h-14 px-roomy py-snug",
+};
+
+export const buttonClass = (
+  variant: Variant = "solid",
+  size: Size = "md",
+  className?: string,
+) =>
   cn(
-    "group relative inline-flex items-center justify-center overflow-hidden rounded-full px-6 py-3 text-sm font-semibold",
-    "transition-transform duration-300 active:scale-95 disabled:pointer-events-none disabled:opacity-60",
-    "before:absolute before:inset-0 before:translate-y-full before:rounded-[inherit] before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.22,1,0.36,1)] hover:before:translate-y-0",
+    "group relative inline-flex items-center justify-center overflow-hidden rounded-full text-base leading-tight font-semibold",
+    "ease-spring transition-transform duration-[120ms] active:scale-95 disabled:pointer-events-none disabled:opacity-60",
+    "before:ease-soft before:absolute before:inset-0 before:translate-y-full before:rounded-[inherit] before:transition-transform before:duration-[250ms] hover:before:translate-y-0",
     variants[variant],
+    sizes[size],
     className,
   );
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <span className="relative z-10 inline-flex items-center gap-2">
+    <span className="gap-tight relative z-10 inline-flex items-center">
       {children}
     </span>
   );
@@ -35,6 +46,7 @@ function Label({ children }: { children: React.ReactNode }) {
 type ButtonLinkProps = {
   href: string;
   variant?: Variant;
+  size?: Size;
   className?: string;
   children: React.ReactNode;
 };
@@ -42,11 +54,12 @@ type ButtonLinkProps = {
 export function ButtonLink({
   href,
   variant,
+  size,
   className,
   children,
 }: ButtonLinkProps) {
   return (
-    <Link href={href} className={buttonClass(variant, className)}>
+    <Link href={href} className={buttonClass(variant, size, className)}>
       <Label>{children}</Label>
     </Link>
   );
@@ -54,16 +67,18 @@ export function ButtonLink({
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
+  size?: Size;
 };
 
 export function Button({
   variant,
+  size,
   className,
   children,
   ...props
 }: ButtonProps) {
   return (
-    <button className={buttonClass(variant, className)} {...props}>
+    <button className={buttonClass(variant, size, className)} {...props}>
       <Label>{children}</Label>
     </button>
   );
@@ -73,7 +88,7 @@ export function Arrow() {
   return (
     <span
       aria-hidden
-      className="inline-block transition-transform duration-300 group-hover:translate-x-1"
+      className="ease-soft inline-block transition-transform duration-[250ms] group-hover:translate-x-1"
     >
       <ArrowIcon />
     </span>

@@ -18,7 +18,7 @@ type Offers = RouterOutputs["offer"]["getMine"];
 type Transactions = RouterOutputs["credit"]["getTransactions"];
 
 const List = ({ children }: { children: React.ReactNode }) => (
-  <ul className="space-y-3">{children}</ul>
+  <ul className="space-y-snug">{children}</ul>
 );
 
 const firstName = (name: string | null | undefined) =>
@@ -76,7 +76,9 @@ export function NeedList({ needs, userId }: { needs: Needs; userId: string }) {
           key={need.id}
           index={index}
           title={need.title}
-          meta={`${need.createdById === userId ? "You asked" : "You helped"} · ${categoryLabel(need.category)} · ${timeAgo(need.createdAt)}`}
+          meta={`${categoryLabel(need.category)} need ${need.createdById === userId ? "you posted" : "you took on"} ${timeAgo(need.createdAt)}`}
+          coins={need.credits}
+          held={need.escrowed && !need.fulfilled && !need.cancelled}
           badge={needBadge(need, userId)}
           amount={`${need.credits}`}
           tone={needTone(need, userId)}
@@ -113,7 +115,8 @@ export function OfferList({
           key={offer.id}
           index={index}
           title={offer.title}
-          meta={`${offer.createdById === userId ? "You offered" : "You claimed"} · ${categoryLabel(offer.category)} · ${timeAgo(offer.createdAt)}`}
+          meta={`${categoryLabel(offer.category)} offer ${offer.createdById === userId ? "you posted" : "you claimed, posted"} ${timeAgo(offer.createdAt)}`}
+          coins={offer.credits}
           badge={
             offer.cancelled ? "Withdrawn" : offer.claimed ? "Claimed" : "Open"
           }
@@ -160,6 +163,8 @@ export function TransactionList({
           index={index}
           title={tx.reason}
           meta={timeAgo(tx.createdAt)}
+          coins={Math.abs(tx.amount)}
+          held={tx.reason.startsWith("Held for")}
           amount={`${tx.amount > 0 ? "+" : ""}${tx.amount}`}
           tone={tx.amount > 0 ? "up" : "down"}
         />

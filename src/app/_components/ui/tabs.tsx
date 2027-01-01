@@ -47,7 +47,7 @@ export function Tabs<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        "flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-full border border-purple-200 bg-white p-1",
+        "surface-elevated gap-hair p-hair flex rounded-full",
         className,
       )}
     >
@@ -68,16 +68,14 @@ export function Tabs<T extends string>({
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleKey(event, index)}
             className={cn(
-              "relative shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors duration-300",
-              active
-                ? "text-white"
-                : "text-purple-900/80 hover:text-purple-700",
+              "ease-spring px-snug sm:px-cozy relative min-h-11 shrink-0 rounded-full text-base font-semibold transition-transform duration-[120ms] active:scale-95",
+              active ? "text-white" : "text-ink hover:bg-haze",
             )}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-full bg-purple-700 shadow-md shadow-purple-700/30"
+                className="bg-violet-ground absolute inset-0 rounded-full"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}

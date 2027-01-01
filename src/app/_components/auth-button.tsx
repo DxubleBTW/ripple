@@ -10,7 +10,7 @@ export function AuthButton({ signedIn }: { signedIn: boolean }) {
           await signOut({ redirectTo: "/" });
         }}
       >
-        <Button variant="outline" className="px-4 py-2">
+        <Button variant="outline" size="sm">
           Sign out
         </Button>
       </form>
@@ -18,7 +18,7 @@ export function AuthButton({ signedIn }: { signedIn: boolean }) {
   }
 
   return (
-    <ButtonLink href="/signin" className="px-4 py-2">
+    <ButtonLink href="/signin" size="sm">
       Sign in
     </ButtonLink>
   );

@@ -1,38 +1,35 @@
 import Link from "next/link";
 
+const LINKS = [
+  { href: "/#board", label: "Board" },
+  { href: "/needs/new", label: "Post a need" },
+  { href: "/offers/new", label: "Post an offer" },
+  { href: "/aid-gap", label: "Aid gap" },
+  { href: "/profile", label: "Profile" },
+];
+
 export function Footer() {
   return (
-    <footer className="bg-ink relative mt-24 overflow-hidden pt-16 pb-28 text-white md:pb-10">
+    <footer className="ground-ink pt-section pb-crown md:pb-panel overflow-hidden text-white">
       <div className="wrap">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <p className="max-w-sm text-lg text-white/90">
-            Every favor is a ripple. Help someone today, get helped tomorrow.
+        <div className="gap-roomy flex flex-col justify-between md:flex-row md:items-end">
+          <p className="font-display max-w-md text-3xl leading-tight font-bold">
+            Help someone today. Get helped tomorrow.
           </p>
-          <ul className="flex gap-6 text-sm font-semibold text-white/80">
-            <li>
-              <Link className="hover:text-purple-300" href="/">
-                Board
-              </Link>
-            </li>
-            <li>
-              <Link className="hover:text-purple-300" href="/aid-gap">
-                Aid gap
-              </Link>
-            </li>
-            <li>
-              <Link className="hover:text-purple-300" href="/profile">
-                Profile
-              </Link>
-            </li>
+          <ul className="gap-x-roomy flex flex-wrap">
+            {LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  className="hover:text-coin ease-spring inline-flex min-h-11 items-center text-base font-semibold underline-offset-4 transition-transform duration-[120ms] hover:underline active:scale-95"
+                  href={link.href}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
-        <p
-          aria-hidden
-          className="font-display mt-10 text-[26vw] leading-[0.8] font-extrabold tracking-tighter text-purple-600/30 select-none md:text-[18rem]"
-        >
-          ripple
-        </p>
-        <p className="mt-6 text-xs text-white/40">
+        <p className="mt-panel text-sm text-white/80">
           Built for CosmoHacks 2026. Financial planning by GradBuddy.
         </p>
       </div>

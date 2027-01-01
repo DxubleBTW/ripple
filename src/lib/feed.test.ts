@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  beforeGap,
   daysLeft,
   pickEarners,
   sortItems,
@@ -76,6 +77,21 @@ describe("sortItems", () => {
     const before = items.map((i) => i.id);
     sortItems(items, "credits", today);
     expect(items.map((i) => i.id)).toEqual(before);
+  });
+});
+
+describe("beforeGap", () => {
+  it("finds the needs that land before the gap opens", () => {
+    const pool = [
+      item("early", { neededBy: due(2) }),
+      item("late", { neededBy: due(10) }),
+      item("mine", { neededBy: due(2), ownerId: "me" }),
+      item("taken", { neededBy: due(2), claimedById: "x" }),
+      item("anytime"),
+    ];
+    const ids = beforeGap(pool, due(5), "me", today).map((i) => i.id);
+    expect(ids).toEqual(["early"]);
+    expect(beforeGap(pool, null, "me", today)).toEqual([]);
   });
 });
 

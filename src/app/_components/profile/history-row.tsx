@@ -2,67 +2,97 @@
 
 import { motion } from "motion/react";
 
+import { Coins } from "~/app/_components/ui/coins";
 import { cn } from "~/lib/cn";
+
+export type RowTone = "up" | "down" | "neutral";
 
 type HistoryRowProps = {
   index: number;
   title: string;
   meta: string;
   badge?: string;
+  coins: number;
+  held?: boolean;
   amount: string;
-  tone: "up" | "down" | "neutral";
+  tone: RowTone;
   note?: string;
   action?: React.ReactNode;
 };
 
-const TONES = {
-  up: "text-purple-700",
-  down: "text-fuchsia-700",
-  neutral: "text-purple-950/80",
+const TONES: Record<RowTone, string> = {
+  up: "text-violet-deep",
+  down: "text-debt",
+  neutral: "text-ink",
 };
+
+const DRIFT: Record<RowTone, number> = { up: -70, down: 70, neutral: 0 };
 
 export function HistoryRow({
   index,
   title,
   meta,
   badge,
+  coins,
+  held,
   amount,
   tone,
   note,
   action,
 }: HistoryRowProps) {
+  const delay = Math.min(index, 8) * 0.07;
+
   return (
     <motion.li
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
+      layout="position"
+      initial={{ opacity: 0, y: 28 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        delay: Math.min(index, 8) * 0.05,
-        duration: 0.5,
-        ease: [0.22, 1, 0.36, 1],
+        delay,
+        type: "spring",
+        stiffness: 260,
+        damping: 26,
+        layout: { type: "spring", stiffness: 420, damping: 36 },
       }}
-      className="group flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl border border-purple-100 bg-white px-5 py-4 transition duration-300 hover:translate-x-1 hover:border-purple-300 hover:shadow-lg hover:shadow-purple-500/10"
+      className="surface-elevated p-gutter overflow-hidden rounded-3xl"
     >
-      <div className="min-w-0 flex-1">
-        <p className="font-display text-lg font-bold break-words">{title}</p>
-        <p className="truncate text-xs text-purple-900/75">{meta}</p>
-        {note && <p className="mt-1 text-sm text-purple-950/80">{note}</p>}
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        {badge && (
-          <span className="rounded-full bg-purple-50 px-3 py-1 text-[11px] font-bold tracking-widest text-purple-800 uppercase">
-            {badge}
-          </span>
-        )}
-        <span
+      <div className="gap-cozy flex items-start justify-between">
+        <div className="min-w-0">
+          <p className="font-display text-xl leading-tight font-bold break-words">
+            {title}
+          </p>
+          <p className="mt-hair text-base">{meta}</p>
+        </div>
+        <p
           className={cn(
-            "font-display text-2xl font-extrabold tabular-nums",
+            "font-display shrink-0 text-3xl leading-none font-extrabold tabular-nums",
             TONES[tone],
           )}
         >
           {amount}
-        </span>
+        </p>
       </div>
-      {action && <div className="flex w-full justify-end">{action}</div>}
+      {note && <p className="mt-tight text-base break-words">{note}</p>}
+      <div className="mt-snug gap-snug flex flex-wrap items-center justify-between">
+        <motion.div
+          initial={{ x: DRIFT[tone], opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{
+            delay: delay + 0.15,
+            type: "spring",
+            stiffness: 180,
+            damping: 18,
+          }}
+        >
+          <Coins count={coins} held={held} />
+        </motion.div>
+        {badge && (
+          <p className="bg-lilac px-snug py-hair rounded-full text-sm font-semibold">
+            {held ? `${badge}, credits in escrow` : badge}
+          </p>
+        )}
+      </div>
+      {action && <div className="mt-cozy sm:max-w-xs">{action}</div>}
     </motion.li>
   );
 }

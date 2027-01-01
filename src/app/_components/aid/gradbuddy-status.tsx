@@ -10,22 +10,22 @@ export function GradBuddyStatus() {
 
   const online = status.data?.online === true;
   const text = status.isPending
-    ? "Checking the GradBuddy Plan API"
+    ? "Checking GradBuddy"
     : online
-      ? `GradBuddy Plan API is live${status.data?.version ? ` · v${status.data.version}` : ""}. Every plan here comes from real API calls.`
-      : "GradBuddy Plan API is not responding right now. Saved plans still show.";
+      ? "GradBuddy is online. Your plan and estimates come from there."
+      : "GradBuddy is not responding right now. Saved plans still show.";
 
   return (
     <p
       role="status"
-      className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-purple-200 bg-white px-4 py-2 text-sm text-purple-950/85"
+      className="mt-cozy gap-tight flex items-baseline text-base"
     >
       <span
         aria-hidden
         className={
           online
-            ? "size-2.5 rounded-full bg-emerald-600"
-            : "size-2.5 rounded-full bg-amber-600"
+            ? "bg-good size-2.5 shrink-0 rounded-full"
+            : "bg-warn size-2.5 shrink-0 rounded-full"
         }
       />
       {text}

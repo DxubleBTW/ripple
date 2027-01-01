@@ -10,6 +10,36 @@ const base = {
   "aria-hidden": true,
 };
 
+export const CloseIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className ?? "size-5"}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+);
+
+export const UndoIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className ?? "size-5"}>
+    <path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3" />
+  </svg>
+);
+
+export const FlipIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className ?? "size-5"}>
+    <path d="M12 3v18M9 6H4v12h5M12 6l8-2v16l-8-2" />
+  </svg>
+);
+
+export const PlayIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className ?? "size-5"}>
+    <path d="M8 5l11 7-11 7z" />
+  </svg>
+);
+
+export const PauseIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className ?? "size-5"}>
+    <path d="M9 5v14M15 5v14" />
+  </svg>
+);
+
 export const ArrowIcon = ({ className }: IconProps) => (
   <svg {...base} className={className ?? "size-4"}>
     <path d="M5 12h14M13 6l6 6-6 6" />

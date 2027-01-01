@@ -47,7 +47,7 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
         spent={totals.spent}
         held={totals.held}
       />
-      <section className="wrap py-10 md:py-14">
+      <section className="wrap py-panel md:py-section">
         <Tabs
           label="Your activity"
           idBase={idBase}
@@ -62,7 +62,7 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
           id={panelId(idBase, tab)}
           aria-labelledby={tabId(idBase, tab)}
           tabIndex={0}
-          className="mt-8 outline-offset-8"
+          className="mt-panel outline-offset-8"
         >
           {active.isError ? (
             <ErrorState

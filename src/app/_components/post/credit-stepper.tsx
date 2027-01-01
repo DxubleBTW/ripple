@@ -14,7 +14,7 @@ const MIN = 1;
 const MAX = 100;
 
 const stepClass =
-  "flex size-12 shrink-0 items-center justify-center rounded-full border border-purple-300 text-purple-700 transition hover:bg-purple-700 hover:text-white active:scale-90 aria-disabled:opacity-35 aria-disabled:hover:bg-transparent aria-disabled:hover:text-purple-700";
+  "flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-white shadow-base ease-spring transition-transform duration-[120ms] hover:bg-violet-ground active:scale-90 aria-disabled:opacity-35 aria-disabled:hover:bg-ink";
 
 export function CreditStepper({
   value,
@@ -45,7 +45,7 @@ export function CreditStepper({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3 sm:gap-5">
+    <div className="gap-snug sm:gap-gutter flex flex-wrap items-center">
       <button
         type="button"
         aria-label="Decrease credits"
@@ -73,7 +73,7 @@ export function CreditStepper({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -28, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="font-display text-6xl font-extrabold tracking-tighter text-purple-700"
+            className="font-display text-ink tracking-display text-6xl font-extrabold"
           >
             {value}
           </motion.span>
@@ -88,7 +88,7 @@ export function CreditStepper({
       >
         <PlusIcon />
       </button>
-      <span aria-live="polite" className="text-sm text-purple-900/75">
+      <span aria-live="polite" className="text-base">
         {value === 1 ? "credit" : "credits"}
       </span>
     </div>

@@ -1,5 +1,4 @@
 import { ExternalIcon } from "~/app/_components/ui/icons";
-import { ButtonLink, Arrow } from "~/app/_components/ui/button";
 import { formatMoney } from "~/lib/gap";
 import { type RouterOutputs } from "~/trpc/react";
 
@@ -7,13 +6,9 @@ type Plan = NonNullable<RouterOutputs["aid"]["get"]>;
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0">
-      <p className="font-display text-2xl font-extrabold tracking-tight text-purple-800 sm:text-3xl">
-        {value}
-      </p>
-      <p className="text-[11px] font-bold tracking-widest text-purple-900/75 uppercase">
-        {label}
-      </p>
+    <div className="gap-cozy py-tight flex items-baseline justify-between">
+      <dt className="text-base">{label}</dt>
+      <dd className="font-display text-xl font-bold tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -35,19 +30,17 @@ export function PlanCard({ plan }: { plan: Plan }) {
   const details = parseDetails(plan.planDetails);
 
   return (
-    <div className="rounded-3xl border border-purple-200 bg-white p-6 md:p-8">
-      <p className="text-sm font-bold text-purple-800">
+    <div className="surface-elevated p-gutter md:p-panel rounded-[2rem]">
+      <h2 className="font-display tracking-display text-2xl leading-tight font-bold md:text-3xl">
+        {plan.planTitle}
+      </h2>
+      <p className="mt-tight text-base font-medium">
         GradBuddy plan for {plan.major} at {plan.collegeName}
       </p>
-      <h3 className="font-display mt-2 text-2xl leading-tight font-bold tracking-tight md:text-3xl">
-        {plan.planTitle}
-      </h3>
-      {plan.planLead && (
-        <p className="mt-2 text-purple-950/80">{plan.planLead}</p>
-      )}
-      <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+      {plan.planLead && <p className="mt-tight text-base">{plan.planLead}</p>}
+      <dl className="mt-cozy divide-veil divide-y">
         <Figure
-          label="Per month"
+          label="Monthly payment"
           value={plan.monthlyPayment ? formatMoney(plan.monthlyPayment) : "-"}
         />
         <Figure
@@ -55,18 +48,18 @@ export function PlanCard({ plan }: { plan: Plan }) {
           value={plan.totalBorrowed ? formatMoney(plan.totalBorrowed) : "-"}
         />
         <Figure
-          label="Months"
+          label="Months to repay"
           value={plan.repaymentMonths ? String(plan.repaymentMonths) : "-"}
         />
-      </div>
+      </dl>
       {plan.startingSalary && plan.incomeSharePct && (
-        <p className="mt-5 text-sm text-purple-950/80">
+        <p className="mt-cozy text-base">
           That payment is about {Math.round(plan.incomeSharePct)}% of a{" "}
           {formatMoney(plan.startingSalary)} starting salary for this major.
         </p>
       )}
       {details.length > 0 && (
-        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-purple-950/80">
+        <ul className="mt-cozy space-y-hair pl-gutter list-disc text-base">
           {details.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -77,19 +70,11 @@ export function PlanCard({ plan }: { plan: Plan }) {
           href={plan.planUrl}
           target="_blank"
           rel="noreferrer noopener"
-          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-purple-800 underline underline-offset-4"
+          className="text-violet-deep hover:text-ink ease-spring mt-cozy gap-tight inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-4 transition-transform duration-[120ms] active:scale-95"
         >
           Open this plan on GradBuddy <ExternalIcon />
         </a>
       )}
     </div>
-  );
-}
-
-export function EarnCta() {
-  return (
-    <ButtonLink href="/#board" className="w-full py-4 text-base">
-      Earn credits this week <Arrow />
-    </ButtonLink>
   );
 }
