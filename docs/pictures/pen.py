@@ -25,7 +25,7 @@ from pathlib import Path
 
 INK, PENCIL, BLUE, ORANGE, GREEN, YELLOW = "#22252b", "#b9bec6", "#1f6fd0", "#f47230", "#00b894", "#f2a600"
 GRAY, FADED = "#6c727c", "#8b919b"
-FONT = "Segoe Print, Bradley Hand, Comic Neue, cursive"  # the first one comes with Windows, the second with macOS
+FONT = "Segoe Print, Bradley Hand, Kalam, Comic Neue, cursive"  # the first one comes with Windows, the second with macOS
 W, H = 1500, 1000
 BROWSERS = [r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

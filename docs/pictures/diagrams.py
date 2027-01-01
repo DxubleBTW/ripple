@@ -11,12 +11,13 @@ DAYS = round(MONTHS * 365.25 / 12)
 COST_OF_DOLLAR = MONTHLY * MONTHS / BORROWED
 
 FAVORS = [
-    ("Organic Chem textbook", 95),
-    ("Ride home for break", 60),
-    ("Calc II tutor, 3 hours", 75),
+    ("Lends a book", 85),
+    ("Drives you home", 45),
+    ("Tutors you twice", 80),
 ]
 SAVED_CASH = sum(c for _, c in FAVORS)
 SAVED_REPAID = round(SAVED_CASH * COST_OF_DOLLAR)
+SOONER = round(SAVED_REPAID / MONTHLY * 365.25 / 12)
 
 
 def money(n):
@@ -29,9 +30,9 @@ def glance(p):
         "Credits are not money. Everyone starts with five, and they only turn into help.",
     )
     steps = [
-        ("Post", "Maya needs Calc II\nhelp. 8 credits are\nset aside."),
+        ("Post", "Jordan needs Calc II\nhelp. 8 credits are\nset aside."),
         ("Claim", 'A classmate taps\n"I got you." Nobody\nelse can take it.'),
-        ("Confirm", "Maya confirms it\nhappened. The 8\ncredits move over."),
+        ("Confirm", "Jordan confirms it\nhappened. The 8\ncredits move over."),
         ("Again", "Those credits buy\nthe helper their\nown favor next."),
     ]
     x0, y, w, gap = 62, 250, 320, 28
@@ -66,8 +67,7 @@ def one_favor(p):
     p.write(90, 312, "The need", 30, bold=True, colour=CRIMSON)
     p.write(90, 372, "Calc II midterm review,\n90 minutes", 30, fit=420)
     p.write(90, 486, "Jordan is asking", 24, GRAY)
-    p.number(470, 300, 8)
-    p.write(494, 318, "credits", 20, GRAY)
+    p.write(506, 312, "8 credits", 26, GRAY, anchor="end", bold=True)
 
     p.arrow(548, 400, 638, 400, head=16)
 
@@ -91,25 +91,26 @@ def how_it_runs(p):
         "How Ripple runs",
         "Four worlds you move through, one ledger, and the GradBuddy plan behind Borrow less.",
     )
-    worlds = ["Campus\nwalk", "The wall\n(board)", "Loan tower\n(Borrow less)", "Your room\n(profile)"]
+    worlds = ["Campus\nwalk", "The wall\n(board)", "Your room\n(profile)", "Loan tower\n(Borrow less)"]
     x0, y, w, gap = 62, 240, 320, 28
     for i, name in enumerate(worlds):
         x = x0 + i * (w + gap)
         p.box(x, y, w, 180, BLUE, r=18)
         p.write(x + w / 2, y + 86, name, 30, bold=True, anchor="middle", fit=w - 40)
 
-    p.box(240, 520, 420, 150, r=18)
-    p.write(450, 566, "tRPC + Prisma", 30, bold=True, anchor="middle")
-    p.write(450, 622, "held credits, needs, offers", 23, GRAY, anchor="middle")
+    p.box(62, 520, 668, 150, r=18)
+    p.write(396, 580, "tRPC + Prisma + PostgreSQL", 30, bold=True, anchor="middle")
+    p.write(396, 630, "needs, offers and held credits", 23, GRAY, anchor="middle")
 
-    p.box(840, 520, 420, 150, CRIMSON, r=18)
-    p.write(1050, 566, "GradBuddy Plan API", 30, bold=True, anchor="middle", fit=380)
-    p.write(1050, 622, "server-side, cached, checked", 23, GRAY, anchor="middle")
+    p.box(1018, 520, 420, 150, CRIMSON, r=18)
+    p.write(1228, 580, "GradBuddy Plan API", 30, bold=True, anchor="middle", fit=380)
+    p.write(1228, 630, "server-side, cached, checked", 23, GRAY, anchor="middle")
 
-    for cx in (400, 660, 900, 1160):
+    for cx in (222, 570, 1266):
         p.arrow(cx, 424, cx, 516, head=12)
+    p.arrow(860, 424, 690, 516, head=12)
 
-    p.write(60, 930, "The 3D worlds fall back to a plain list if WebGL is off.", 34, bold=True)
+    p.write(60, 930, "No WebGL? Every page still works, just without the 3D.", 34, bold=True)
 
 
 def tower(p):
@@ -140,26 +141,26 @@ def tower(p):
     p.write(t2x + bw / 2, base_y + 40, "after 3 favors", 26, bold=True, anchor="middle", fit=bw + 90)
 
     lx = 1090
-    p.write(lx, 300, "Favors you didn't buy", 28, bold=True)
+    p.write(lx, 300, "Three favors", 28, bold=True)
     for i, (name, c) in enumerate(FAVORS):
         p.write(lx, 360 + i * 54, name, 24, fit=320)
         p.write(lx + 300, 360 + i * 54, money(c), 24, GRAY)
     p.write(lx, 540, money(SAVED_CASH) + " not borrowed", 26, bold=True, colour=GREEN)
-    p.write(lx, 592, "= " + money(SAVED_REPAID) + " not repaid,\nby the last payment", 24, GRAY, fit=340)
+    p.write(lx, 592, "= " + money(SAVED_REPAID) + " never repaid,\nabout " + str(SOONER) + " days sooner", 24, GRAY, fit=340)
 
     p.write(60, 930, "Ripple writes your aid office a note: the saving is real only if you borrow less.", 32, bold=True)
 
 
 def thumbnail(p):
     p.title("Ripple", "A campus favor exchange. Credits aren't money.")
-    p.robot(180, 300, 1.6, BLUE, "proud")
-    p.write(520, 360, "One favor", 80, bold=True)
-    p.write(520, 470, "keeps going.", 80, bold=True, colour=CRIMSON)
+    p.robot(70, 210, 1.25, CRIMSON, "proud")
+    p.write(480, 390, "One favor", 110, bold=True, fit=960)
+    p.write(480, 530, "keeps going.", 110, bold=True, colour=CRIMSON, fit=960)
     nums = [("5", "everyone starts here"), ("0", "dollars, ever"), ("4", "worlds you walk")]
     for i, (n, label) in enumerate(nums):
-        x = 180 + i * 430
-        p.write(x, 760, n, 120, GRAY, bold=True)
-        p.write(x, 830, label, 26, GRAY, fit=380)
+        x = 90 + i * 470
+        p.write(x, 820, n, 120, GRAY, bold=True)
+        p.write(x, 880, label, 32, GRAY, fit=430)
 
 
 render(
