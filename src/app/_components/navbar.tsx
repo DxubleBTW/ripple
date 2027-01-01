@@ -11,26 +11,27 @@ export async function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-3 z-50 px-3">
-        <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border border-white/40 bg-white/75 pr-2 pl-5 shadow-lg shadow-purple-900/10 backdrop-blur-xl">
-          <Link
-            href="/"
-            className="font-display text-ink text-xl font-extrabold tracking-tight"
-          >
-            ripple<span className="text-purple-600">.</span>
-          </Link>
-          <NavLinks layoutId="nav-desktop" className="hidden md:flex" />
-          <div className="flex items-center gap-2">
-            {signedIn && <CreditBadge />}
-            <AuthButton signedIn={signedIn} />
-          </div>
-        </nav>
-      </header>
-      <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-3 md:hidden">
-        <div className="rounded-full border border-white/40 bg-white/80 p-1 shadow-xl shadow-purple-900/20 backdrop-blur-xl">
-          <NavLinks layoutId="nav-mobile" />
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-3 p-3 md:p-5">
+        <Link
+          href="/"
+          className="display bg-water text-foam hover:bg-water-lit pointer-events-auto flex h-12 items-center rounded-[1.5rem_1.3rem_1.6rem_1.35rem] px-5 pb-0.5 text-2xl transition-transform active:scale-95"
+        >
+          ripple
+        </Link>
+        <div className="bg-water text-foam pointer-events-auto flex h-12 items-center gap-1 rounded-[1.35rem_1.6rem_1.3rem_1.5rem] p-1">
+          <NavLinks className="hidden md:flex" />
+          {signedIn && <CreditBadge />}
+          <AuthButton signedIn={signedIn} />
         </div>
-      </div>
+      </header>
+      {signedIn && (
+        <nav
+          aria-label="Main"
+          className="bg-water text-foam fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-[1.7rem_1.5rem_1.8rem_1.55rem] p-1 md:hidden"
+        >
+          <NavLinks className="grid grid-cols-4" />
+        </nav>
+      )}
     </>
   );
 }

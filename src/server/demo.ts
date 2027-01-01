@@ -75,10 +75,11 @@ const OFFERS = [
   {
     id: "demo-offer-resume",
     by: "demo-priya",
-    title: "Free 30-minute resume review",
+    title: "30-minute resume review",
     description: "Former recruiting intern. I will mark up your resume live.",
     category: "other",
     credits: 3,
+    cashValue: 40,
   },
   {
     id: "demo-offer-python",
@@ -87,6 +88,7 @@ const OFFERS = [
     description: "Loops, functions, and debugging. One hour sessions.",
     category: "tutoring",
     credits: 6,
+    cashValue: 35,
   },
   {
     id: "demo-offer-costco",
@@ -95,11 +97,34 @@ const OFFERS = [
     description: "Saturday mornings, space for four people and their bags.",
     category: "ride",
     credits: 2,
+    cashValue: 18,
+  },
+] as const;
+
+// Favors Maya already received, so her plan opens with something in it.
+const PAST_OFFERS = [
+  {
+    id: "demo-offer-statsbook",
+    by: "demo-sam",
+    title: "Intro Stats textbook for the term",
+    description: "Third edition, a few notes in the margins.",
+    category: "textbook",
+    credits: 4,
+    cashValue: 85,
+  },
+  {
+    id: "demo-offer-ridehome",
+    by: "demo-lena",
+    title: "Ride home for fall break",
+    description: "Leaving Friday at noon, back Sunday night.",
+    category: "ride",
+    credits: 3,
+    cashValue: 45,
   },
 ] as const;
 
 const SEED_NEED_IDS: string[] = [...NEEDS.map((n) => n.id), "demo-need-r"];
-const SEED_OFFER_IDS: string[] = OFFERS.map((o) => o.id);
+const SEED_OFFER_IDS: string[] = [...OFFERS, ...PAST_OFFERS].map((o) => o.id);
 
 const utcMidnight = (offsetDays: number) => {
   const now = new Date();
@@ -161,6 +186,7 @@ async function resetPosts() {
     description: "Installing R and RStudio and running the first notebook.",
     category: "tutoring",
     credits: 4,
+    cashValue: 30,
     contact: "Meet in the computer lab on Thursday",
     neededBy: utcMidnight(3),
     createdById: DEMO_STUDENT_ID,
@@ -177,15 +203,17 @@ async function resetPosts() {
     update: mayaNeed,
   });
 
-  for (const offer of OFFERS) {
+  for (const offer of [...OFFERS, ...PAST_OFFERS]) {
+    const past = PAST_OFFERS.some((p) => p.id === offer.id);
     const data = {
       title: offer.title,
       description: offer.description,
       category: offer.category,
       credits: offer.credits,
+      cashValue: offer.cashValue,
       createdById: offer.by,
-      claimed: false,
-      claimedById: null,
+      claimed: past,
+      claimedById: past ? DEMO_STUDENT_ID : null,
       cancelled: false,
     };
     await db.offer.upsert({
@@ -218,6 +246,23 @@ async function resetLedger() {
         userId: DEMO_STUDENT_ID,
         amount: 2,
         reason: "Earned: Library tour for new students was claimed",
+      },
+      {
+        userId: DEMO_STUDENT_ID,
+        amount: 7,
+        reason: "Earned: helped with a chem lab write-up",
+      },
+      {
+        userId: DEMO_STUDENT_ID,
+        amount: -4,
+        reason: "Spent: claimed Intro Stats textbook for the term",
+        refId: "demo-offer-statsbook",
+      },
+      {
+        userId: DEMO_STUDENT_ID,
+        amount: -3,
+        reason: "Spent: claimed Ride home for fall break",
+        refId: "demo-offer-ridehome",
       },
     ],
   });

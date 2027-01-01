@@ -4,7 +4,13 @@ import { motion } from "motion/react";
 import { useRef } from "react";
 
 import { nextIndex } from "~/app/_components/ui/roving";
-import { CATEGORIES, CATEGORY_LABELS, type Category } from "~/lib/categories";
+import { CheckIcon } from "~/app/_components/ui/icons";
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  categoryStone,
+  type Category,
+} from "~/lib/categories";
 import { cn } from "~/lib/cn";
 
 type CategoryChipsProps = {
@@ -46,21 +52,22 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
             whileTap={{ scale: 0.92 }}
             onClick={() => onChange(category)}
             onKeyDown={(event) => handleKey(event, index)}
+            style={{ background: categoryStone(category) }}
             className={cn(
-              "relative rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors duration-300",
-              active
-                ? "border-transparent text-white"
-                : "border-purple-300 text-purple-900/80 hover:border-purple-500",
+              "flex min-h-11 items-center gap-2 rounded-[1.4rem_1.2rem_1.5rem_1.25rem] px-4 font-semibold shadow-(--shadow-stone) transition-opacity",
+              !active && "opacity-75 hover:opacity-100",
             )}
           >
-            {active && (
-              <motion.span
-                layoutId="category-chip"
-                className="absolute inset-0 rounded-full bg-purple-700"
-                transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              />
-            )}
-            <span className="relative">{CATEGORY_LABELS[category]}</span>
+            <span
+              aria-hidden
+              className={cn(
+                "flex size-5 items-center justify-center rounded-full border-2 border-current",
+                active && "bg-water text-foam border-water",
+              )}
+            >
+              {active && <CheckIcon className="size-3" />}
+            </span>
+            {CATEGORY_LABELS[category]}
           </motion.button>
         );
       })}

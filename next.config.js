@@ -2,6 +2,9 @@ import "./src/env.js";
 
 const config = {
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: "/aid-gap", destination: "/plan", permanent: false }];
+  },
   async headers() {
     return [
       {

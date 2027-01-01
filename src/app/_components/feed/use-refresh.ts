@@ -8,6 +8,7 @@ export function useRefresh() {
   const money = () => {
     void utils.credit.getBalance.invalidate();
     void utils.credit.getTransactions.invalidate();
+    void utils.aid.kept.invalidate();
   };
 
   const lists = () =>

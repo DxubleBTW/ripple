@@ -2,9 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 
-import { Button } from "~/app/_components/ui/button";
+import { Button, type ButtonVariant } from "~/app/_components/ui/button";
 import { CheckIcon } from "~/app/_components/ui/icons";
-import { type ButtonVariant } from "~/app/_components/ui/button";
 
 type ActionButtonProps = {
   label: string;
@@ -28,40 +27,36 @@ export function ActionButton({
   onClick,
 }: ActionButtonProps) {
   return (
-    <div className="flex min-w-0 flex-col items-end">
+    <div className="min-w-0">
       <AnimatePresence mode="wait" initial={false}>
         {done ? (
           <motion.span
             key="done"
             role="status"
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 400, damping: 18 }}
-            className="inline-flex items-center gap-2 rounded-full bg-purple-700 px-5 py-3 text-sm font-bold text-white"
+            initial={{ scale: 0.6, rotate: -6, opacity: 0 }}
+            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 400, damping: 16 }}
+            className="btn bg-foam text-water"
           >
             <CheckIcon /> {doneLabel}
           </motion.span>
         ) : (
           <motion.div
             key="button"
-            exit={{ scale: 0.7, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            exit={{ scale: 0.8, opacity: 0 }}
+            transition={{ duration: 0.15 }}
           >
             <Button variant={variant} onClick={onClick} disabled={pending}>
-              {pending ? "Working" : label}
+              {pending ? "One moment" : label}
             </Button>
           </motion.div>
         )}
       </AnimatePresence>
-      {note && (
-        <p className="mt-2 max-w-52 text-right text-xs text-purple-950/75">
-          {note}
-        </p>
-      )}
+      {note && <p className="mt-3 max-w-sm">{note}</p>}
       {error && (
         <p
           role="alert"
-          className="mt-2 max-w-52 text-right text-xs font-medium text-fuchsia-800"
+          className="bg-foam text-alarm mt-3 max-w-sm rounded-2xl px-4 py-2.5 font-semibold"
         >
           {error}
         </p>

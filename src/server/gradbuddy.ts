@@ -173,7 +173,7 @@ export function safePlanUrl(raw: string) {
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
-export async function buildPlan(input: PlanRequest) {
+async function fetchPlan(input: PlanRequest) {
   const raw = await request("/v1/plan", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -214,7 +214,33 @@ export async function buildPlan(input: PlanRequest) {
   };
 }
 
-export type BuiltPlan = Awaited<ReturnType<typeof buildPlan>>;
+export type BuiltPlan = Awaited<ReturnType<typeof fetchPlan>>;
+
+const PLAN_TTL = 60 * 60_000;
+const MAX_CACHED_PLANS = 200;
+const plans = new Map<string, { at: number; plan: Promise<BuiltPlan> }>();
+
+// The same student asks for the same plan many times, so keep it for an hour.
+export function buildPlan(input: PlanRequest): Promise<BuiltPlan> {
+  const key = JSON.stringify([
+    input.collegeId,
+    input.major,
+    input.state,
+    input.familyIncome,
+  ]);
+  const hit = plans.get(key);
+  if (hit && Date.now() - hit.at < PLAN_TTL) return hit.plan;
+
+  const plan = fetchPlan(input);
+  plans.delete(key);
+  plans.set(key, { at: Date.now(), plan });
+  plan.catch(() => plans.delete(key));
+  if (plans.size > MAX_CACHED_PLANS) {
+    const oldest = plans.keys().next().value;
+    if (oldest) plans.delete(oldest);
+  }
+  return plan;
+}
 
 export function suggestBudget(plan: BuiltPlan) {
   const termBill = Math.max(

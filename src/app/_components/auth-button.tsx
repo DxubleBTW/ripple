@@ -1,5 +1,9 @@
-import { Button, ButtonLink } from "~/app/_components/ui/button";
+import Link from "next/link";
+
 import { signOut } from "~/server/auth";
+
+const className =
+  "flex h-10 items-center rounded-[1.2rem] px-4 font-semibold whitespace-nowrap transition-colors hover:text-yolk active:opacity-70";
 
 export function AuthButton({ signedIn }: { signedIn: boolean }) {
   if (signedIn) {
@@ -10,16 +14,14 @@ export function AuthButton({ signedIn }: { signedIn: boolean }) {
           await signOut({ redirectTo: "/" });
         }}
       >
-        <Button variant="outline" className="px-4 py-2">
-          Sign out
-        </Button>
+        <button className={className}>Sign out</button>
       </form>
     );
   }
 
   return (
-    <ButtonLink href="/signin" className="px-4 py-2">
+    <Link href="/signin" className={className}>
       Sign in
-    </ButtonLink>
+    </Link>
   );
 }

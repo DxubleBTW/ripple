@@ -5,6 +5,7 @@ import {
   createTRPCRouter,
   lookupProcedure,
   planProcedure,
+  previewProcedure,
   protectedProcedure,
 } from "~/server/api/trpc";
 import {
@@ -72,6 +73,43 @@ export const aidRouter = createTRPCRouter({
   get: protectedProcedure.query(({ ctx }) =>
     ctx.db.aidPlan.findUnique({ where: { userId: ctx.session.user.id } }),
   ),
+
+  // Cash the student did not spend because a classmate covered it.
+  kept: protectedProcedure.query(async ({ ctx }) => {
+    const me = ctx.session.user.id;
+    const select = { id: true, title: true, cashValue: true } as const;
+    const [needs, offers] = await Promise.all([
+      ctx.db.need.findMany({
+        where: { createdById: me, fulfilled: true, cashValue: { gt: 0 } },
+        orderBy: { updatedAt: "desc" },
+        select,
+      }),
+      ctx.db.offer.findMany({
+        where: { claimedById: me, claimed: true, cashValue: { gt: 0 } },
+        orderBy: { updatedAt: "desc" },
+        select,
+      }),
+    ]);
+    const favors = [...needs, ...offers].map((row) => ({
+      id: row.id,
+      title: row.title,
+      cash: row.cashValue ?? 0,
+    }));
+    return { favors, total: favors.reduce((sum, f) => sum + f.cash, 0) };
+  }),
+
+  // Open to visitors, so anyone can try their own school before signing in.
+  preview: previewProcedure
+    .input(planInputSchema)
+    .mutation(async ({ input }) => {
+      const plan = await buildPlan(input);
+      return {
+        monthlyPayment: plan.monthlyPayment,
+        totalBorrowed: plan.totalBorrowed,
+        repaymentMonths: plan.repaymentMonths,
+        url: plan.url,
+      };
+    }),
 
   estimate: planProcedure.input(planInputSchema).mutation(async ({ input }) => {
     const plan = await buildPlan(input);

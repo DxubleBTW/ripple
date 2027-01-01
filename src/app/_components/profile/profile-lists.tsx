@@ -6,9 +6,8 @@ import {
   ReleaseNeedButton,
 } from "~/app/_components/feed/need-actions";
 import { CancelOfferButton } from "~/app/_components/feed/offer-actions";
-import { HistoryRow } from "~/app/_components/profile/history-row";
+import { StoneRow } from "~/app/_components/profile/stone-row";
 import { EmptyState } from "~/app/_components/ui/states";
-import { categoryLabel } from "~/lib/categories";
 import { timeAgo } from "~/lib/time";
 import { type RouterOutputs } from "~/trpc/react";
 
@@ -18,7 +17,7 @@ type Offers = RouterOutputs["offer"]["getMine"];
 type Transactions = RouterOutputs["credit"]["getTransactions"];
 
 const List = ({ children }: { children: React.ReactNode }) => (
-  <ul className="space-y-3">{children}</ul>
+  <ul className="divide-water/25 divide-y-2">{children}</ul>
 );
 
 const firstName = (name: string | null | undefined) =>
@@ -26,10 +25,10 @@ const firstName = (name: string | null | undefined) =>
 
 function needBadge(need: Need, userId: string) {
   if (need.cancelled) return "Cancelled";
-  if (need.fulfilled) return "Fulfilled";
+  if (need.fulfilled) return "Done";
   if (need.claimedById) {
     return need.claimedById === userId
-      ? "You are on it"
+      ? "It is yours until they confirm"
       : `${firstName(need.claimedBy?.name)} is on it`;
   }
   return "Open";
@@ -52,11 +51,6 @@ function needAction(need: Need, userId: string) {
   ) : null;
 }
 
-function needTone(need: Need, userId: string) {
-  if (!need.fulfilled) return "neutral" as const;
-  return need.createdById === userId ? ("down" as const) : ("up" as const);
-}
-
 export function NeedList({ needs, userId }: { needs: Needs; userId: string }) {
   if (needs.length === 0) {
     return (
@@ -71,15 +65,14 @@ export function NeedList({ needs, userId }: { needs: Needs; userId: string }) {
 
   return (
     <List>
-      {needs.map((need, index) => (
-        <HistoryRow
+      {needs.map((need) => (
+        <StoneRow
           key={need.id}
-          index={index}
+          seed={need.id}
+          category={need.category}
           title={need.title}
-          meta={`${need.createdById === userId ? "You asked" : "You helped"} · ${categoryLabel(need.category)} · ${timeAgo(need.createdAt)}`}
-          badge={needBadge(need, userId)}
+          meta={`${need.createdById === userId ? "You asked" : "You are helping"} ${timeAgo(need.createdAt)}. ${needBadge(need, userId)}.`}
           amount={`${need.credits}`}
-          tone={needTone(need, userId)}
           note={need.contact ? `Contact: ${need.contact}` : undefined}
           action={needAction(need, userId)}
         />
@@ -108,23 +101,14 @@ export function OfferList({
 
   return (
     <List>
-      {offers.map((offer, index) => (
-        <HistoryRow
+      {offers.map((offer) => (
+        <StoneRow
           key={offer.id}
-          index={index}
+          seed={offer.id}
+          category={offer.category}
           title={offer.title}
-          meta={`${offer.createdById === userId ? "You offered" : "You claimed"} · ${categoryLabel(offer.category)} · ${timeAgo(offer.createdAt)}`}
-          badge={
-            offer.cancelled ? "Withdrawn" : offer.claimed ? "Claimed" : "Open"
-          }
+          meta={`${offer.createdById === userId ? "You offered this" : "You claimed this"} ${timeAgo(offer.createdAt)}. ${offer.cancelled ? "Withdrawn" : offer.claimed ? "Claimed" : "Open"}.`}
           amount={`${offer.credits}`}
-          tone={
-            !offer.claimed
-              ? "neutral"
-              : offer.createdById === userId
-                ? "up"
-                : "down"
-          }
           action={
             offer.createdById === userId &&
             !offer.claimed &&
@@ -154,14 +138,14 @@ export function TransactionList({
 
   return (
     <List>
-      {transactions.map((tx, index) => (
-        <HistoryRow
+      {transactions.map((tx) => (
+        <StoneRow
           key={tx.id}
-          index={index}
+          seed={tx.id}
+          category={tx.amount > 0 ? "notes" : "other"}
           title={tx.reason}
           meta={timeAgo(tx.createdAt)}
           amount={`${tx.amount > 0 ? "+" : ""}${tx.amount}`}
-          tone={tx.amount > 0 ? "up" : "down"}
         />
       ))}
     </List>

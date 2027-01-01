@@ -69,4 +69,6 @@ export const writeProcedure = t.procedure
   .use(limited(LIMITS.write))
   .use(authed);
 
+export const previewProcedure = t.procedure.use(limited(LIMITS.preview));
+
 export const planProcedure = t.procedure.use(limited(LIMITS.plan)).use(authed);

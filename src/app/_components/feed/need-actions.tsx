@@ -4,15 +4,21 @@ import { ActionButton } from "~/app/_components/feed/action-button";
 import { useRefresh } from "~/app/_components/feed/use-refresh";
 import { api } from "~/trpc/react";
 
-type IdProps = { id: string };
+type IdProps = { id: string; onDone?: () => void };
 
 export function ClaimNeedButton({
   id,
   credits,
+  onDone,
 }: IdProps & { credits: number }) {
   const refresh = useRefresh();
   const claim = api.need.claim.useMutation({
-    onSuccess: () => refresh.all(),
+    onSuccess: (data) => {
+      if (!data.settled) return refresh.all();
+      // Leave the stone in place long enough to watch it sink.
+      refresh.afterDelay(onDone ? 2600 : 1400);
+      onDone?.();
+    },
     onError: () => void refresh.lists(),
   });
 
@@ -21,15 +27,15 @@ export function ClaimNeedButton({
   return (
     <ActionButton
       label="I got you"
-      doneLabel={settled ? `+${credits} credits` : "You are on it"}
+      doneLabel={settled ? `+${credits} credits` : "This one is yours"}
       pending={claim.isPending}
       done={claim.isSuccess}
       error={claim.error?.message}
       note={
         claim.data && !settled
           ? claim.data.contact
-            ? `Contact: ${claim.data.contact}`
-            : "The poster confirms once you help."
+            ? `Reach them here: ${claim.data.contact}`
+            : "They confirm once it happens, then the credits are yours."
           : undefined
       }
       onClick={() => claim.mutate({ id })}
@@ -67,7 +73,7 @@ export function ReleaseNeedButton({ id }: IdProps) {
 
   return (
     <ActionButton
-      variant="outline"
+      variant="line"
       label="Step back"
       doneLabel="Released"
       pending={release.isPending}
@@ -87,7 +93,7 @@ export function CancelNeedButton({ id }: IdProps) {
 
   return (
     <ActionButton
-      variant="outline"
+      variant="line"
       label="Cancel and refund"
       doneLabel="Refunded"
       pending={cancel.isPending}

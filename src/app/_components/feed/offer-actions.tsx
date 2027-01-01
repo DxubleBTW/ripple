@@ -7,20 +7,25 @@ import { api } from "~/trpc/react";
 export function ClaimOfferButton({
   id,
   credits,
+  onDone,
 }: {
   id: string;
   credits: number;
+  onDone?: () => void;
 }) {
   const refresh = useRefresh();
   const claim = api.offer.claim.useMutation({
-    onSuccess: () => refresh.afterDelay(1400),
+    onSuccess: () => {
+      refresh.afterDelay(onDone ? 2600 : 1400);
+      onDone?.();
+    },
     onError: () => void refresh.lists(),
   });
 
   return (
     <ActionButton
-      label={`Claim for ${credits}`}
-      doneLabel={`Claimed for ${credits}`}
+      label={`Claim for ${credits} ${credits === 1 ? "credit" : "credits"}`}
+      doneLabel="Claimed"
       pending={claim.isPending}
       done={claim.isSuccess}
       error={claim.error?.message}
@@ -37,7 +42,7 @@ export function CancelOfferButton({ id }: { id: string }) {
 
   return (
     <ActionButton
-      variant="outline"
+      variant="line"
       label="Withdraw offer"
       doneLabel="Withdrawn"
       pending={cancel.isPending}

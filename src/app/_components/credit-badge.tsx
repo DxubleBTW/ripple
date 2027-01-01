@@ -7,22 +7,13 @@ export function CreditBadge() {
   const { data, isPending, isError } = api.credit.getBalance.useQuery();
 
   return (
-    <span
-      className="inline-flex items-center gap-2 rounded-full bg-purple-100 px-3 py-2 text-sm font-bold text-purple-900"
-      title="Your credit balance"
-    >
-      <span aria-hidden className="relative flex size-2.5">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-purple-500 opacity-70" />
-        <span className="relative inline-flex size-2.5 rounded-full bg-purple-600" />
-      </span>
+    <span className="bg-lily text-water flex h-10 items-center gap-1.5 rounded-[1.3rem_1.1rem_1.2rem_1.35rem] px-3.5 font-semibold whitespace-nowrap tabular-nums">
       {isPending || isError ? (
-        <span>{isError ? "–" : "…"}</span>
+        <span>{isError ? "?" : "…"}</span>
       ) : (
         <CountUp value={data} duration={0.8} />
       )}
-      <span className="hidden font-medium text-purple-900/75 sm:inline">
-        credits
-      </span>
+      credits
     </span>
   );
 }

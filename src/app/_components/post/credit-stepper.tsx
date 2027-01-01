@@ -14,7 +14,7 @@ const MIN = 1;
 const MAX = 100;
 
 const stepClass =
-  "flex size-12 shrink-0 items-center justify-center rounded-full border border-purple-300 text-purple-700 transition hover:bg-purple-700 hover:text-white active:scale-90 aria-disabled:opacity-35 aria-disabled:hover:bg-transparent aria-disabled:hover:text-purple-700";
+  "flex size-12 shrink-0 items-center justify-center rounded-[46%_54%_50%_50%/52%_48%_52%_48%] bg-water text-foam transition-transform hover:bg-water-lit hover:scale-105 active:scale-90 aria-disabled:opacity-40";
 
 export function CreditStepper({
   value,
@@ -73,7 +73,7 @@ export function CreditStepper({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -28, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="font-display text-6xl font-extrabold tracking-tighter text-purple-700"
+            className="display text-5xl"
           >
             {value}
           </motion.span>
@@ -88,9 +88,7 @@ export function CreditStepper({
       >
         <PlusIcon />
       </button>
-      <span aria-live="polite" className="text-sm text-purple-900/75">
-        {value === 1 ? "credit" : "credits"}
-      </span>
+      <span aria-live="polite">{value === 1 ? "credit" : "credits"}</span>
     </div>
   );
 }

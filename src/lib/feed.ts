@@ -7,6 +7,7 @@ export type FeedItem = {
   description: string;
   category: string;
   credits: number;
+  cashValue: number | null;
   createdAt: Date;
   neededBy: Date | null;
   ownerId: string;
@@ -66,32 +67,4 @@ export function sortItems(items: FeedItem[], sort: Sort, today = new Date()) {
   }
   return copy.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
-
-export function pickEarners<T extends FeedItem>(
-  needs: T[],
-  userId: string | null,
-  gapDate: Date | null,
-  limit = 3,
-  today = new Date(),
-) {
-  const cutoff = gapDate
-    ? storedCalendarDay(gapDate)
-    : Number.POSITIVE_INFINITY;
-  return needs
-    .filter((need) => need.kind === "need")
-    .filter((need) => need.ownerId !== userId)
-    .filter((need) => !need.claimedById || need.claimedById === userId)
-    .sort((a, b) => {
-      const aDue = rank(a, today);
-      const bDue = rank(b, today);
-      const aFits =
-        aDue !== Number.POSITIVE_INFINITY &&
-        localCalendarDay(today) + aDue * DAY_MS <= cutoff;
-      const bFits =
-        bDue !== Number.POSITIVE_INFINITY &&
-        localCalendarDay(today) + bDue * DAY_MS <= cutoff;
-      if (aFits !== bFits) return aFits ? -1 : 1;
-      return aDue - bDue || b.credits - a.credits;
-    })
-    .slice(0, limit);
-}
+export const itemKey = (item: FeedItem) => `${item.kind}-${item.id}`;

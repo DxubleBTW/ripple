@@ -21,6 +21,7 @@ const publicFields = {
   description: true,
   category: true,
   credits: true,
+  cashValue: true,
   createdAt: true,
   createdBy: authorSelect,
 } as const;

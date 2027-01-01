@@ -8,7 +8,7 @@ import {
   OfferList,
   TransactionList,
 } from "~/app/_components/profile/profile-lists";
-import { ErrorState, SkeletonList } from "~/app/_components/ui/states";
+import { ErrorState, Loading } from "~/app/_components/ui/states";
 import { panelId, tabId, Tabs } from "~/app/_components/ui/tabs";
 import { summarizeLedger } from "~/lib/ledger";
 import { api } from "~/trpc/react";
@@ -39,7 +39,7 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
   const active = { credits: transactions, needs, offers }[tab];
 
   return (
-    <>
+    <div className="wrap">
       <ProfileHeader
         name={name}
         balance={balance.data}
@@ -47,30 +47,28 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
         spent={totals.spent}
         held={totals.held}
       />
-      <section className="wrap py-10 md:py-14">
+      <section className="mt-14">
         <Tabs
           label="Your activity"
           idBase={idBase}
           tabs={TABS}
           value={tab}
           onChange={setTab}
-          layoutId="profile-tab"
-          className="w-fit max-w-full"
         />
         <div
           role="tabpanel"
           id={panelId(idBase, tab)}
           aria-labelledby={tabId(idBase, tab)}
           tabIndex={0}
-          className="mt-8 outline-offset-8"
+          className="mt-8"
         >
           {active.isError ? (
             <ErrorState
-              message="Could not load your history."
+              message="Your history did not load"
               onRetry={() => void active.refetch()}
             />
           ) : active.isPending ? (
-            <SkeletonList count={3} className="[&>li]:h-20" />
+            <Loading label="Counting stones" />
           ) : tab === "credits" && transactions.data ? (
             <TransactionList transactions={transactions.data} />
           ) : tab === "needs" && needs.data ? (
@@ -80,6 +78,6 @@ export function ProfileView({ userId, name }: ProfileViewProps) {
           ) : null}
         </div>
       </section>
-    </>
+    </div>
   );
 }

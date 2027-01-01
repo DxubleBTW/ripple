@@ -42,5 +42,6 @@ export const LIMITS = {
   read: { name: "read", max: 120, windowMs: 60_000 },
   write: { name: "write", max: 30, windowMs: 60_000 },
   lookup: { name: "lookup", max: 40, windowMs: 60_000 },
+  preview: { name: "preview", max: 6, windowMs: 60_000 },
   plan: { name: "plan", max: 8, windowMs: 60_000 },
 } satisfies Record<string, Limit>;

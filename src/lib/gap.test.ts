@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  computeGap,
-  isGapSoon,
-  projectGapAfterHelping,
-  CREDIT_VALUE_USD,
-} from "~/lib/gap";
+import { computeGap, isGapSoon } from "~/lib/gap";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const localNoon = (y: number, m: number, d: number) =>
@@ -119,25 +114,5 @@ describe("isGapSoon", () => {
       today,
     );
     expect(isGapSoon(gap, today)).toBe(false);
-  });
-});
-
-describe("projectGapAfterHelping", () => {
-  const gap = computeGap(
-    { ...base, disbursementDate: day("2027-02-26") },
-    localNoon(2027, 1, 29),
-  );
-
-  it("subtracts the dollar value of earned credits", () => {
-    const result = projectGapAfterHelping(gap, 20);
-    expect(result.offset).toBe(20 * CREDIT_VALUE_USD);
-    expect(result.remaining).toBe(400);
-    expect(result.closed).toBe(false);
-  });
-
-  it("never goes below zero", () => {
-    const result = projectGapAfterHelping(gap, 500);
-    expect(result.remaining).toBe(0);
-    expect(result.closed).toBe(true);
   });
 });

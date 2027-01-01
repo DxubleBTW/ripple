@@ -11,6 +11,7 @@ type Row = {
   description: string;
   category: string;
   credits: number;
+  cashValue: number | null;
   createdAt: Date;
   createdBy: { id: string; name: string | null };
 };
@@ -28,6 +29,7 @@ const fromNeed = (row: NeedRow): FeedItem => ({
   description: row.description,
   category: row.category,
   credits: row.credits,
+  cashValue: row.cashValue,
   createdAt: row.createdAt,
   neededBy: row.neededBy,
   ownerId: row.createdBy.id,
@@ -43,6 +45,7 @@ const fromOffer = (row: Row): FeedItem => ({
   description: row.description,
   category: row.category,
   credits: row.credits,
+  cashValue: row.cashValue,
   createdAt: row.createdAt,
   neededBy: null,
   ownerId: row.createdBy.id,

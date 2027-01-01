@@ -60,9 +60,9 @@ export function CollegePicker({ value, onChange }: CollegePickerProps) {
         label="College"
         hint={
           colleges.isError
-            ? "Could not load"
+            ? "Did not load"
             : colleges.isFetching
-              ? "Loading…"
+              ? "Loading"
               : undefined
         }
       >
@@ -86,9 +86,9 @@ export function CollegePicker({ value, onChange }: CollegePickerProps) {
           label="Major"
           hint={
             majors.isError
-              ? "Could not load"
+              ? "Did not load"
               : majors.isFetching
-                ? "Loading…"
+                ? "Loading"
                 : undefined
           }
         >

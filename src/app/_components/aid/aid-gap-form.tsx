@@ -6,8 +6,9 @@ import {
   CollegePicker,
   type CollegeValue,
 } from "~/app/_components/aid/college-picker";
-import { Arrow, Button } from "~/app/_components/ui/button";
+import { Button } from "~/app/_components/ui/button";
 import { Field, fieldClass } from "~/app/_components/ui/field";
+import { FormError } from "~/app/_components/ui/states";
 import {
   parseAidForm,
   todayInput,
@@ -16,7 +17,10 @@ import {
 } from "~/lib/aid-form";
 import { type RouterOutputs, api } from "~/trpc/react";
 
-type AidGapFormProps = { initial: RouterOutputs["aid"]["get"] };
+type AidGapFormProps = {
+  initial: RouterOutputs["aid"]["get"];
+  onSaved?: () => void;
+};
 
 const toValues = (initial: AidGapFormProps["initial"]): AidFormValues => ({
   disbursementDate: initial ? toDateInput(initial.disbursementDate) : "",
@@ -30,13 +34,16 @@ const toValues = (initial: AidGapFormProps["initial"]): AidFormValues => ({
   major: initial?.major ?? "",
 });
 
-export function AidGapForm({ initial }: AidGapFormProps) {
+export function AidGapForm({ initial, onSaved }: AidGapFormProps) {
   const utils = api.useUtils();
   const [values, setValues] = useState(() => toValues(initial));
   const [formError, setFormError] = useState<string>();
 
   const save = api.aid.save.useMutation({
-    onSuccess: () => utils.aid.get.invalidate(),
+    onSuccess: async () => {
+      await utils.aid.get.invalidate();
+      onSaved?.();
+    },
   });
 
   const set =
@@ -84,112 +91,75 @@ export function AidGapForm({ initial }: AidGapFormProps) {
 
   const error = formError ?? save.error?.message ?? estimate.error?.message;
 
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-6 rounded-[2rem] border border-purple-100 bg-white p-6 shadow-xl shadow-purple-500/10 md:p-9"
-    >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Aid disbursement date">
-          <input
-            type="date"
-            min={todayInput()}
-            className={fieldClass}
-            value={values.disbursementDate}
-            onChange={set("disbursementDate")}
-          />
-        </Field>
-        <Field label="Upcoming bill" hint="USD">
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            className={fieldClass}
-            placeholder="1800"
-            value={values.billAmount}
-            onChange={set("billAmount")}
-          />
-        </Field>
-        <Field label="Living costs" hint="USD per week">
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            className={fieldClass}
-            placeholder="220"
-            value={values.weeklyLiving}
-            onChange={set("weeklyLiving")}
-          />
-        </Field>
-        <Field label="Savings on hand" hint="USD">
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            className={fieldClass}
-            value={values.savings}
-            onChange={set("savings")}
-          />
-        </Field>
-      </div>
+  const money = (
+    key: "billAmount" | "weeklyLiving" | "savings" | "familyIncome",
+    placeholder: string,
+  ) => (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={0}
+      className={fieldClass}
+      placeholder={placeholder}
+      value={values[key]}
+      onChange={set(key)}
+    />
+  );
 
-      <div className="border-t border-purple-100 pt-6">
-        <p className="mb-5 text-sm text-purple-950/80">
-          GradBuddy needs your school and family income to build a repayment
-          plan.
-        </p>
-        <div className="space-y-5">
-          <CollegePicker value={values} onChange={handleCollege} />
-          <Field label="Family income" hint="USD per year">
+  return (
+    <form onSubmit={handleSubmit} className="space-y-10 lg:pt-3">
+      <fieldset className="space-y-5">
+        <legend className="display head-md mb-4">Your school</legend>
+        <CollegePicker value={values} onChange={handleCollege} />
+        <Field label="Family income" hint="Dollars a year">
+          {money("familyIncome", "48000")}
+        </Field>
+      </fieldset>
+
+      <fieldset className="space-y-5">
+        <legend className="display head-md mb-4">Until aid lands</legend>
+        <div>
+          <Button
+            variant="line"
+            disabled={!canEstimate || estimate.isPending}
+            onClick={runEstimate}
+          >
+            {estimate.isPending
+              ? "Asking GradBuddy"
+              : "Fill costs in from GradBuddy"}
+          </Button>
+          <p className="mt-2">
+            {canEstimate
+              ? "Uses typical costs for your school. Change anything that looks off."
+              : "Add your school and income first, or type the numbers yourself."}
+          </p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Aid arrives">
             <input
-              type="number"
-              inputMode="numeric"
-              min={0}
+              type="date"
+              min={todayInput()}
               className={fieldClass}
-              placeholder="48000"
-              value={values.familyIncome}
-              onChange={set("familyIncome")}
+              value={values.disbursementDate}
+              onChange={set("disbursementDate")}
             />
           </Field>
-          <div className="rounded-2xl bg-purple-50 p-4">
-            <p className="text-sm text-purple-950/80">
-              Not sure what your bill is? GradBuddy prices tuition, housing and
-              aid for your school and major. We turn that into a term bill and
-              weekly living costs you can edit.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              className="mt-3"
-              disabled={!canEstimate || estimate.isPending}
-              onClick={runEstimate}
-            >
-              {estimate.isPending
-                ? "Asking GradBuddy"
-                : estimate.isSuccess
-                  ? "Re-estimate with GradBuddy"
-                  : "Estimate with GradBuddy"}
-            </Button>
-          </div>
+          <Field label="Next bill" hint="Dollars">
+            {money("billAmount", "1800")}
+          </Field>
+          <Field label="Living costs" hint="Dollars a week">
+            {money("weeklyLiving", "220")}
+          </Field>
+          <Field label="Savings" hint="Dollars">
+            {money("savings", "0")}
+          </Field>
         </div>
-      </div>
+      </fieldset>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-2xl bg-fuchsia-50 px-4 py-3 text-sm font-medium text-fuchsia-800"
-        >
-          {error}
-        </p>
-      )}
+      <FormError>{error}</FormError>
 
-      <Button
-        type="submit"
-        disabled={save.isPending}
-        className="w-full py-4 text-base"
-      >
-        {save.isPending ? "Asking GradBuddy…" : "Compute my gap"}{" "}
-        {!save.isPending && <Arrow />}
+      <Button type="submit" disabled={save.isPending} className="w-full">
+        {save.isPending ? "Asking GradBuddy" : "Show my loan"}
       </Button>
     </form>
   );

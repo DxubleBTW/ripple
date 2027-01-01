@@ -1,7 +1,6 @@
 import { useId } from "react";
 
-export const fieldClass =
-  "w-full rounded-2xl border border-purple-300 bg-purple-50/50 px-4 py-3.5 text-base outline-none transition duration-300 placeholder:text-purple-900/75 hover:border-purple-400 focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-300/60 disabled:opacity-60";
+export const fieldClass = "field";
 
 type FieldProps = {
   label: string;
@@ -10,36 +9,33 @@ type FieldProps = {
   children: React.ReactNode;
 };
 
-const labelClass =
-  "flex items-baseline justify-between gap-3 text-xs font-bold tracking-widest text-purple-900/75 uppercase";
+const Label = ({ label, hint }: { label: string; hint?: string }) => (
+  <>
+    <span className="font-semibold">{label}</span>
+    {hint && <span className="text-sm">{hint}</span>}
+  </>
+);
 
-const Hint = ({ hint }: { hint?: string }) =>
-  hint ? (
-    <span className="font-medium tracking-normal text-purple-900/80 normal-case">
-      {hint}
-    </span>
-  ) : null;
+const row = "mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3";
 
 export function Field({ label, hint, group, children }: FieldProps) {
   const id = useId();
 
   if (group) {
     return (
-      <div role="group" aria-labelledby={id} className="space-y-2">
-        <span id={id} className={labelClass}>
-          {label}
-          <Hint hint={hint} />
-        </span>
+      <div role="group" aria-labelledby={id}>
+        <div id={id} className={row}>
+          <Label label={label} hint={hint} />
+        </div>
         {children}
       </div>
     );
   }
 
   return (
-    <label className="block space-y-2">
-      <span className={labelClass}>
-        {label}
-        <Hint hint={hint} />
+    <label className="block min-w-0">
+      <span className={row}>
+        <Label label={label} hint={hint} />
       </span>
       {children}
     </label>

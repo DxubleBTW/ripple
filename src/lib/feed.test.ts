@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  daysLeft,
-  pickEarners,
-  sortItems,
-  urgencyLabel,
-  type FeedItem,
-} from "~/lib/feed";
+import { daysLeft, sortItems, urgencyLabel, type FeedItem } from "~/lib/feed";
 
 const today = new Date(2027, 0, 10, 12);
 
@@ -17,6 +11,7 @@ const item = (id: string, patch: Partial<FeedItem> = {}): FeedItem => ({
   description: "",
   category: "tutoring",
   credits: 3,
+  cashValue: null,
   createdAt: new Date(2027, 0, 1),
   neededBy: null,
   ownerId: "owner",
@@ -76,29 +71,5 @@ describe("sortItems", () => {
     const before = items.map((i) => i.id);
     sortItems(items, "credits", today);
     expect(items.map((i) => i.id)).toEqual(before);
-  });
-});
-
-describe("pickEarners", () => {
-  const gapDate = due(10);
-  const pool = [
-    item("mine", { ownerId: "me", neededBy: due(1) }),
-    item("taken", { claimedById: "someone", neededBy: due(1) }),
-    item("offer", { kind: "offer", neededBy: due(1) }),
-    item("late", { neededBy: due(30), credits: 20 }),
-    item("fits-low", { neededBy: due(4), credits: 2 }),
-    item("fits-soon", { neededBy: due(2), credits: 3 }),
-  ];
-
-  it("excludes own, claimed and offer posts", () => {
-    const ids = pickEarners(pool, "me", gapDate, 10, today).map((i) => i.id);
-    expect(ids).not.toContain("mine");
-    expect(ids).not.toContain("taken");
-    expect(ids).not.toContain("offer");
-  });
-
-  it("prefers needs that land before the gap, soonest first", () => {
-    const ids = pickEarners(pool, "me", gapDate, 3, today).map((i) => i.id);
-    expect(ids).toEqual(["fits-soon", "fits-low", "late"]);
   });
 });

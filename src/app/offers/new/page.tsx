@@ -1,19 +1,15 @@
 import { redirect } from "next/navigation";
 
-import { OfferForm } from "~/app/_components/post/offer-form";
-import { PostShell } from "~/app/_components/post/post-shell";
+import { PostScreen } from "~/app/_components/post/post-screen";
 import { auth } from "~/server/auth";
+
+export const metadata = {
+  title: "Offer help. Ripple",
+};
 
 export default async function NewOfferPage() {
   const session = await auth();
   if (!session?.user) redirect("/signin?callbackUrl=/offers/new");
 
-  return (
-    <PostShell
-      heading="What can you give?"
-      lines="Tutoring hours, a spare seat, last semester's notes. Others pay your price in credits."
-    >
-      <OfferForm />
-    </PostShell>
-  );
+  return <PostScreen kind="offer" />;
 }

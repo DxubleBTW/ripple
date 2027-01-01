@@ -1,40 +1,29 @@
 import Link from "next/link";
 
+const LINKS = [
+  { href: "/board", label: "Board" },
+  { href: "/needs/new", label: "Ask for help" },
+  { href: "/offers/new", label: "Offer help" },
+  { href: "/plan", label: "Your loan" },
+];
+
 export function Footer() {
   return (
-    <footer className="bg-ink relative mt-24 overflow-hidden pt-16 pb-28 text-white md:pb-10">
-      <div className="wrap">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <p className="max-w-sm text-lg text-white/90">
-            Every favor is a ripple. Help someone today, get helped tomorrow.
-          </p>
-          <ul className="flex gap-6 text-sm font-semibold text-white/80">
-            <li>
-              <Link className="hover:text-purple-300" href="/">
-                Board
-              </Link>
-            </li>
-            <li>
-              <Link className="hover:text-purple-300" href="/aid-gap">
-                Aid gap
-              </Link>
-            </li>
-            <li>
-              <Link className="hover:text-purple-300" href="/profile">
-                Profile
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <p
-          aria-hidden
-          className="font-display mt-10 text-[26vw] leading-[0.8] font-extrabold tracking-tighter text-purple-600/30 select-none md:text-[18rem]"
-        >
-          ripple
+    <footer className="bg-weed pt-14 pb-28 md:pb-14">
+      <div className="wrap flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <p className="max-w-sm">
+          Built for Cosmo Hacks 2026. Loan figures come from GradBuddy&rsquo;s
+          Plan API and are estimates, not an offer.
         </p>
-        <p className="mt-6 text-xs text-white/40">
-          Built for CosmoHacks 2026. Financial planning by GradBuddy.
-        </p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          {LINKS.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className="link">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

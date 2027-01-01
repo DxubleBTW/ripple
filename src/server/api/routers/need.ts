@@ -25,6 +25,7 @@ const publicFields = {
   description: true,
   category: true,
   credits: true,
+  cashValue: true,
   createdAt: true,
   neededBy: true,
   claimedById: true,

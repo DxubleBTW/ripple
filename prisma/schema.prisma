@@ -36,6 +36,8 @@ model Need {
     cancelled     Boolean   @default(false)
     neededBy      DateTime?
     contact       String?
+    // What this would cost the poster in cash, in whole dollars
+    cashValue     Int?
 
     @@index([category])
     @@index([fulfilled, cancelled, createdAt])
@@ -51,6 +53,8 @@ model Offer {
     category    String
     credits     Int      @default(1)
     claimed     Boolean  @default(false)
+    // What this would cost the claimer in cash, in whole dollars
+    cashValue   Int?
     cancelled   Boolean  @default(false)
     createdAt   DateTime @default(now())
     updatedAt   DateTime @updatedAt

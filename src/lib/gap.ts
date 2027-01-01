@@ -1,7 +1,6 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const GAP_WINDOW_DAYS = 30;
-export const CREDIT_VALUE_USD = 10;
 
 export type GapInput = {
   disbursementDate: Date;
@@ -70,15 +69,6 @@ export function isGapSoon(gap: GapResult, today = new Date()) {
   if (!gap.firstGapDate || gap.amount <= 0) return false;
   const limit = localCalendarDay(today) + GAP_WINDOW_DAYS * DAY_MS;
   return gap.firstGapDate.getTime() <= limit;
-}
-
-export function projectGapAfterHelping(gap: GapResult, credits: number) {
-  const offset = credits * CREDIT_VALUE_USD;
-  return {
-    offset,
-    remaining: Math.max(0, gap.amount - offset),
-    closed: offset >= gap.amount,
-  };
 }
 
 export const dateFromToday = (days: number, today = new Date()) =>
